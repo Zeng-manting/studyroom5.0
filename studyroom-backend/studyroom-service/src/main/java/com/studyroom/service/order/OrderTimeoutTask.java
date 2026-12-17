@@ -92,11 +92,11 @@ public class OrderTimeoutTask {
         }
         LocalDateTime now = LocalDateTime.now();
 
-        // CAS：status 1 → 6（已取消），同时标记爽约；爽约不退款，金额记 0
+        // CAS：status 1 → 4（已取消），同时标记爽约；爽约不退款，金额记 0
         int rows = orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
                 .eq(Orders::getId, orderId)
                 .eq(Orders::getStatus, Orders.STATUS_RESERVED)
-                .set(Orders::getStatus, Orders.STATUS_REFUNDED)
+                .set(Orders::getStatus, Orders.STATUS_CANCELED)
                 .set(Orders::getIsNoShow, 1)
                 .set(Orders::getCancelTime, now)
                 .set(Orders::getCancelReason, "开始后30分钟未签到，系统自动取消")

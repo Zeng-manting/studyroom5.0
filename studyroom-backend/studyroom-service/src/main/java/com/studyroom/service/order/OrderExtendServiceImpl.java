@@ -154,12 +154,14 @@ public class OrderExtendServiceImpl implements OrderExtendService {
         orderExtensionMapper.insert(ext);
 
         // CAS 顺延：status=2 且 end_time 仍为旧值（与离场结算/超时结算竞争时失败回滚支付）
+        // 续时费用并入订单实付，保证退款上限与财务营收口径包含续时金额
         int rows = orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
                 .eq(Orders::getId, order.getId())
                 .eq(Orders::getStatus, Orders.STATUS_IN_USE)
                 .eq(Orders::getEndTime, oldEnd)
                 .set(Orders::getEndTime, newEnd)
-                .setSql("extend_count = extend_count + 1"));
+                .setSql("extend_count = extend_count + 1, pay_amount = pay_amount + "
+                        + amount.toPlainString()));
         if (rows == 0) {
             throw new BusinessException("续时失败，订单状态或结束时间已变更，请刷新后重试");
         }

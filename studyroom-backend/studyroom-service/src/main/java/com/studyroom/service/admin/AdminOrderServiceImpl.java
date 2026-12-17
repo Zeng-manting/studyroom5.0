@@ -449,6 +449,14 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         // 建议金额规则（FR-AD-012 系统自动计算）
         switch (order.getStatus()) {
             case Orders.STATUS_RESERVED:
+                // 已过开始时间：按爽约规则不退，避免预览给出 70% 的错误建议
+                if (!LocalDateTime.now().isBefore(order.getStartTime())) {
+                    vo.setSuggestedAmount(BigDecimal.ZERO);
+                    vo.setSuggestionDesc("已过开始时间，按爽约规则不退款（不退款、扣信用分）；"
+                            + "如确需补偿请手动填写金额。");
+                    vo.setRefundable(refundable.compareTo(BigDecimal.ZERO) > 0);
+                    break;
+                }
                 BigDecimal ratio = orderService.calcRefundRatio(LocalDateTime.now(), order.getStartTime());
                 BigDecimal suggested = payAmount.multiply(ratio).setScale(2, RoundingMode.HALF_UP)
                         .min(refundable);

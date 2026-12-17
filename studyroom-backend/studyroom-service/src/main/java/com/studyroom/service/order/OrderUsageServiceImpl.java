@@ -268,6 +268,10 @@ public class OrderUsageServiceImpl implements OrderUsageService {
         }
 
         // CAS：订单 2→3 已完成（幂等），同步写回退款金额（无差额为 0）
+        boolean hasRefund = refund.compareTo(BigDecimal.ZERO) > 0;
+        String refundReason = hasRefund
+                ? scene + "，实际使用" + actualDuration + "分钟，提前2小时以上且剩余超半，退未使用金额30%"
+                : null;
         int rows = orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
                 .eq(Orders::getId, order.getId())
                 .eq(Orders::getStatus, Orders.STATUS_IN_USE)
@@ -275,6 +279,8 @@ public class OrderUsageServiceImpl implements OrderUsageService {
                 .set(Orders::getActualEndTime, actualEnd)
                 .set(Orders::getActualDurationMinutes, actualDuration)
                 .set(Orders::getRefundAmount, refund)
+                .set(Orders::getRefundTime, hasRefund ? LocalDateTime.now() : null)
+                .set(Orders::getRefundReason, refundReason)
                 .set(Orders::getPauseStartTime, null)
                 .set(Orders::getPauseEndTime, null));
         if (rows == 0) {
@@ -292,8 +298,7 @@ public class OrderUsageServiceImpl implements OrderUsageService {
             refundRecord.setRefundType(OrderRefund.TYPE_EARLY_LEAVE);
             // 退款比例 = 退款金额 / 实付金额
             refundRecord.setRatio(refund.divide(order.getPayAmount(), 2, RoundingMode.HALF_UP));
-            refundRecord.setRefundReason(scene + "，实际使用" + actualDuration + "分钟，"
-                    + "提前2小时以上且剩余超半，退未使用金额30%");
+            refundRecord.setRefundReason(refundReason);
             refundRecord.setStatus(1);
             refundRecord.setRefundTime(LocalDateTime.now());
             orderRefundMapper.insert(refundRecord);
