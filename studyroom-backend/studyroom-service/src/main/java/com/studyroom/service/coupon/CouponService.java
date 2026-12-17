@@ -46,6 +46,11 @@ public interface CouponService {
     void releaseFromOrder(Long claimId, Long orderId);
 
     /**
+     * 爽约作废券（不退回，券状态置为已作废）
+     */
+    void voidForOrder(Long claimId, Long orderId);
+
+    /**
      * 支付成功补记 use_time（幂等）
      */
     void markPaid(Long claimId, Long orderId);

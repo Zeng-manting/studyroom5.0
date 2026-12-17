@@ -52,6 +52,17 @@ public interface CreditService {
     boolean adminRemoveLimit(Long userId, Long operatorId);
 
     /**
+     * 管理端恢复信用（FR-AD-014 管理员手动恢复）
+     * <p>信用分重置为 100、30 天爽约计数清零并落恢复流水（type=2）；
+     * 若用户处于限制中，同时解除限制（type=4 流水）。用于爽约误判或人工纠错场景。</p>
+     *
+     * @param userId     用户ID
+     * @param operatorId 操作管理员ID
+     * @return 恢复前的信用分（用于提示），用户不存在抛异常
+     */
+    int adminRestoreCredit(Long userId, Long operatorId);
+
+    /**
      * 申诉通过恢复爽约信用（FR-AD-011 标记签到成功 → 撤销爽约）
      * <p>幂等：订单存在爽约流水（type=1）且尚无申诉恢复流水时才执行——
      * 回加单次扣减分值（上限 100）+ 落恢复流水（type=2，reason 以"申诉通过"开头便于判重）。</p>

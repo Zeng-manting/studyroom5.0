@@ -95,7 +95,7 @@ public final class CommonConstants {
     /** 未签到自动取消：开始后 30 分钟（FR-UC-026） */
     public static final int NO_SHOW_CANCEL_MINUTES = 30;
 
-    /** 阶梯退款：距开始 >60 分钟全退（FR-UC-027） */
+    /** 阶梯退款：距开始 ≥60 分钟全退（FR-UC-027，含本数） */
     public static final int REFUND_FULL_MINUTES = 60;
 
     /** 阶梯退款：距开始 15~60 分钟退 90%（FR-UC-027） */
@@ -104,13 +104,21 @@ public final class CommonConstants {
     /** 阶梯退款：距开始 <15 分钟退 70%（FR-UC-027） */
     public static final BigDecimal REFUND_RATIO_70 = new BigDecimal("0.70");
 
+    /** 提前离场善意退款：距原定结束时间至少剩余的分钟数（FR-UC-034） */
+    public static final int EARLY_LEAVE_MIN_REMAINING_MINUTES = 120;
+
+    /** 提前离场善意退款：退还「未使用金额」的比例（FR-UC-034） */
+    public static final BigDecimal EARLY_LEAVE_REFUND_RATE = new BigDecimal("0.30");
+
     /* ==================== 签到与暂停业务常量（FR-UC-029~034） ==================== */
 
     /** 签到时间窗口：可提前签到分钟数（FR-UC-030 ④，开始前 15 分钟起可签到） */
     public static final int SIGN_EARLY_MINUTES = 15;
 
-    /** 签到时间窗口：开始后仍可签到的分钟数（FR-UC-030 ④，超过则校验失败走申诉） */
-    public static final int SIGN_LATE_WINDOW_MINUTES = 15;
+    /** 签到时间窗口：开始后仍可签到的分钟数（FR-UC-030 ④）
+     *  <p>必须与 {@link #NO_SHOW_CANCEL_MINUTES} 保持一致，否则会出现"已过签到窗口
+     *  但订单尚未取消"的死区：用户既无法签到，也不能立即结束，只能等系统判爽约。</p> */
+    public static final int SIGN_LATE_WINDOW_MINUTES = 30;
 
     /** 签到 GPS 校验最大距离：米（FR-UC-030 ⑤） */
     public static final int SIGN_GPS_MAX_DISTANCE = 100;
@@ -131,6 +139,9 @@ public final class CommonConstants {
 
     /** 信用：单次爽约信用分扣减（FR-UC-053） */
     public static final int CREDIT_NO_SHOW_SCORE_DELTA = 10;
+
+    /** 信用：初始/满分信用分（FR-UC-053，管理端恢复信用时重置为该值） */
+    public static final int CREDIT_INIT_SCORE = 100;
 
     /** 续时分布式锁前缀（FR-UC-055，防并发续时/与结算竞争） */
     public static final String ORDER_EXTEND_LOCK_KEY = REDIS_PREFIX + "order:extend:lock:";

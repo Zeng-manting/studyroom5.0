@@ -36,7 +36,7 @@ export const pauseOrder = (orderId) => request.post(`/order/${orderId}/pause`)
 /** 回座恢复使用（FR-UC-033） */
 export const resumeOrder = (orderId) => request.post(`/order/${orderId}/resume`)
 
-/** 离场结束使用（FR-UC-034：实际时长结算 + 按比例退差额） */
+/** 离场结束使用（FR-UC-034：实际时长结算 + 满足善意条款退未使用金额 30%） */
 export const endOrder = (orderId) => request.post(`/order/${orderId}/end`)
 
 /* ==================== 模块7：订单管理（FR-UC-035~038） ==================== */

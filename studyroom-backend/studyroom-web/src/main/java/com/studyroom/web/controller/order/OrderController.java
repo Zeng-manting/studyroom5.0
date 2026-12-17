@@ -145,7 +145,7 @@ public class OrderController {
     }
 
     /**
-     * 取消订单 —— FR-UC-027 阶梯退款（>60min 全退 / 15~60min 退 90% / <15min 退 70%）
+     * 取消订单 —— FR-UC-027 阶梯退款（≥60min 全退 / 15~60min 退 90% / <15min 退 70%）
      */
     @PostMapping("/{id}/cancel")
     @ApiOperation("取消订单（阶梯退款）")

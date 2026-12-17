@@ -35,4 +35,11 @@ public interface CouponClaimMapper extends BaseMapper<CouponClaim> {
     @Update("UPDATE coupon_claim SET use_time = NOW() " +
             "WHERE id = #{claimId} AND order_id = #{orderId} AND use_time IS NULL")
     int markUsedTime(@Param("claimId") Long claimId, @Param("orderId") Long orderId);
+
+    /**
+     * 爽约作废券：已使用 → 已作废（不退回，CAS）
+     */
+    @Update("UPDATE coupon_claim SET status = 2, use_time = NOW() " +
+            "WHERE id = #{claimId} AND order_id = #{orderId} AND status = 1")
+    int voidForOrder(@Param("claimId") Long claimId, @Param("orderId") Long orderId);
 }

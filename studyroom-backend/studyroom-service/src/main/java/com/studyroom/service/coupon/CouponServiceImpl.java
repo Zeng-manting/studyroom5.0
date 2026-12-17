@@ -101,6 +101,17 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
+    public void voidForOrder(Long claimId, Long orderId) {
+        if (claimId == null) {
+            return;
+        }
+        int rows = claimMapper.voidForOrder(claimId, orderId);
+        if (rows == 0) {
+            log.warn("[CouponService] 作废券失败（可能已结算）: claimId={}, orderId={}", claimId, orderId);
+        }
+    }
+
+    @Override
     public void markPaid(Long claimId, Long orderId) {
         if (claimId == null) {
             return;

@@ -143,7 +143,7 @@
  *
  * - 进入页面拉取 GET /order/{id}/usage，展示剩余时间倒计时（每秒本地刷新，每分钟对齐服务端）
  * - 暂停/恢复：FR-UC-033（暂停计时保留 30 分钟，超时自动结算）
- * - 结束使用：FR-UC-034（实际时长结算 + 未使用差额退余额，座位转打扫中）
+ * - 结束使用：FR-UC-034（实际时长结算 + 满足善意条款退未使用金额 30%，座位转打扫中）
  * - 续时延时：FR-UC-055（按套餐单价折算，支付后顺延结束时间并续占座位）
  */
 import { getUsage, pauseOrder, resumeOrder, endOrder, extendPreview, extendOrder } from '@/api/order'
@@ -242,7 +242,7 @@ export default {
     confirmEnd() {
       uni.showModal({
         title: '结束使用',
-        content: '确定要离场结束使用吗？未使用部分将按比例退还至余额。',
+        content: '确定要离场结束使用吗？距原定结束 2 小时以上且剩余时长超过一半时，退还剩余未使用金额的 30%；其余情况不退款。',
         confirmText: '结束使用',
         success: async (res) => {
           if (!res.confirm) return

@@ -94,4 +94,13 @@ public interface UserMapper extends BaseMapper<User> {
             "no_show_count_30d = GREATEST(0, no_show_count_30d - 1) " +
             "WHERE id = #{userId} AND deleted = 0")
     int addCreditOnRestore(@Param("userId") Long userId, @Param("delta") int delta);
+
+    /**
+     * 管理端重置信用分（FR-AD-014 管理员手动恢复）
+     * <p>信用分直接置为指定值（通常 100），30 天爽约计数清零；
+     * 是否解除限制由 CreditService 另行 CAS 处理。</p>
+     */
+    @Update("UPDATE user SET credit_score = #{score}, no_show_count_30d = 0 " +
+            "WHERE id = #{userId} AND deleted = 0")
+    int resetCreditScore(@Param("userId") Long userId, @Param("score") int score);
 }

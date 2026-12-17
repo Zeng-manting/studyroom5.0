@@ -97,11 +97,11 @@ let trendChart = null
 
 const query = reactive({ type: null, keyword: '', page: 1, size: 20 })
 
+// 与后端 OrderRefund 类型编号一致；爽约(type=2)已不再产生退款，不再提供筛选
 const typeOptions = [
   { value: 1, label: '阶梯取消退款' },
-  { value: 2, label: '提前离场退差' },
   { value: 3, label: '申诉退款' },
-  { value: 4, label: '管理补偿' },
+  { value: 4, label: '提前离场退差' },
   { value: 5, label: '手动退款' }
 ]
 

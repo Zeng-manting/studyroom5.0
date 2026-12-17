@@ -163,13 +163,16 @@ public class OrderQueryServiceImpl implements OrderQueryService {
                 actions.add("cancel");
                 break;
             case Orders.STATUS_RESERVED:
-                // 签到按钮：时间窗内（开始前后 15 分钟）
+                // 签到按钮：与签到时间窗口、未签到取消时限保持同一口径
                 if (o.getSignTime() == null && o.getStartTime() != null
-                        && !now.isBefore(o.getStartTime().minusMinutes(15))
-                        && !now.isAfter(o.getStartTime().plusMinutes(15))) {
+                        && !now.isBefore(o.getStartTime().minusMinutes(CommonConstants.SIGN_EARLY_MINUTES))
+                        && !now.isAfter(o.getStartTime().plusMinutes(CommonConstants.SIGN_LATE_WINDOW_MINUTES))) {
                     actions.add("sign");
                 }
-                actions.add("cancel");
+                // 取消按钮：开始后不允许"主动取消"（否则可绕过爽约不退款规则）
+                if (o.getStartTime() != null && now.isBefore(o.getStartTime())) {
+                    actions.add("cancel");
+                }
                 break;
             case Orders.STATUS_IN_USE:
                 actions.add(o.getPauseStartTime() != null ? "resume" : "pause");

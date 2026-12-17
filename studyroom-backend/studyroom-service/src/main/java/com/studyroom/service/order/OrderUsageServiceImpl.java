@@ -179,7 +179,7 @@ public class OrderUsageServiceImpl implements OrderUsageService {
                 || order.getEndTime() == null || order.getEndTime().isAfter(LocalDateTime.now())) {
             return false;
         }
-        // 以预约结束时间为实际结束时间结算（含暂停扣除，未使用部分按比例退差额）
+        // 以预约结束时间为实际结束时间结算（到期结算无未使用时长，不产生退款）
         settle(order, order.getEndTime(), true, "预约到期自动结算");
         log.info("[OrderUsageService] FR-UC-034 预约到期自动结算完成: orderNo={}", order.getOrderNo());
         return true;
@@ -225,7 +225,7 @@ public class OrderUsageServiceImpl implements OrderUsageService {
      * 结算订单（FR-UC-034）
      * <ul>
      *   <li>实际时长 = 签到→实际结束 − 累计暂停分钟（封顶预约时长，不产生额外费用）</li>
-     *   <li>未使用部分按比例退差额至余额 + order_refund 留痕</li>
+     *   <li>提前离场善意退款：用户主动结束、距结束 ≥2 小时且剩余超半 → 退未使用金额 30%</li>
      *   <li>订单 CAS 2→3 已完成；座位 1使用中 → 3打扫中</li>
      * </ul>
      */
@@ -249,13 +249,22 @@ public class OrderUsageServiceImpl implements OrderUsageService {
         }
         int actualDuration = (int) usedMinutes;
 
-        // 提前离场退差额：未使用分钟 / 预约分钟 × 实付（FR-UC-034 按实际时长扣费）
+        // 提前离场善意退款（FR-UC-034）：仅用户主动结束、距原定结束 ≥2 小时
+        // 且剩余时长超过预约时长一半时，退还「未使用金额」的 30%；其余场景不退
         BigDecimal refund = BigDecimal.ZERO;
         long unusedMinutes = bookedMinutes - actualDuration;
-        if (unusedMinutes > 0 && order.getPayAmount().compareTo(BigDecimal.ZERO) > 0) {
-            refund = order.getPayAmount()
+        long remainingMinutes = Duration.between(actualEnd, order.getEndTime()).toMinutes();
+        boolean goodwill = !autoEnd
+                && unusedMinutes > 0
+                && remainingMinutes >= CommonConstants.EARLY_LEAVE_MIN_REMAINING_MINUTES
+                && remainingMinutes * 2 > bookedMinutes
+                && order.getPayAmount().compareTo(BigDecimal.ZERO) > 0;
+        if (goodwill) {
+            BigDecimal unusedAmount = order.getPayAmount()
                     .multiply(BigDecimal.valueOf(unusedMinutes))
                     .divide(BigDecimal.valueOf(bookedMinutes), 2, RoundingMode.HALF_UP);
+            refund = unusedAmount.multiply(CommonConstants.EARLY_LEAVE_REFUND_RATE)
+                    .setScale(2, RoundingMode.HALF_UP);
         }
 
         // CAS：订单 2→3 已完成（幂等），同步写回退款金额（无差额为 0）
@@ -281,10 +290,10 @@ public class OrderUsageServiceImpl implements OrderUsageService {
             refundRecord.setOrderId(order.getId());
             refundRecord.setRefundAmount(refund);
             refundRecord.setRefundType(OrderRefund.TYPE_EARLY_LEAVE);
-            // 退款比例 = 未使用分钟 / 预约分钟
-            refundRecord.setRatio(BigDecimal.valueOf(unusedMinutes)
-                    .divide(BigDecimal.valueOf(bookedMinutes), 2, RoundingMode.HALF_UP));
-            refundRecord.setRefundReason(scene + "，实际使用" + actualDuration + "分钟，退未使用差额");
+            // 退款比例 = 退款金额 / 实付金额
+            refundRecord.setRatio(refund.divide(order.getPayAmount(), 2, RoundingMode.HALF_UP));
+            refundRecord.setRefundReason(scene + "，实际使用" + actualDuration + "分钟，"
+                    + "提前2小时以上且剩余超半，退未使用金额30%");
             refundRecord.setStatus(1);
             refundRecord.setRefundTime(LocalDateTime.now());
             orderRefundMapper.insert(refundRecord);
@@ -306,11 +315,11 @@ public class OrderUsageServiceImpl implements OrderUsageService {
                 autoEnd ? scene : "使用结束",
                 "订单 " + order.getOrderNo() + " 已结算：实际使用 " + actualDuration + " 分钟"
                         + (refund.compareTo(BigDecimal.ZERO) > 0
-                        ? "，退未使用差额 ¥" + refund + " 已退回账户余额。" : "。"),
+                        ? "，按提前离场善意条款退还 ¥" + refund + " 已退回账户余额。" : "。"),
                 order.getId());
         if (refund.compareTo(BigDecimal.ZERO) > 0) {
             emailService.sendRefundNotify(order.getUserId(), order.getOrderNo(), refund,
-                    scene + "退未使用差额");
+                    scene + "提前离场善意退款");
         }
 
         log.info("[OrderUsageService] FR-UC-034 结算完成: orderNo={}, used={}min, paused={}min, refund={}, autoEnd={}",

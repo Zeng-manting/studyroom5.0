@@ -1,6 +1,7 @@
 package com.studyroom.service.user;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.studyroom.common.constants.CommonConstants;
 import com.studyroom.common.exception.BusinessException;
 import com.studyroom.common.utils.IdGenerator;
@@ -228,6 +229,59 @@ public class CreditServiceImpl implements CreditService {
         return true;
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int adminRestoreCredit(Long userId, Long operatorId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        int before = user.getCreditScore() == null ? 0 : user.getCreditScore();
+        int fullScore = CommonConstants.CREDIT_INIT_SCORE;
+
+        // 1. 信用分重置 + 30 天爽约计数清零
+        userMapper.resetCreditScore(userId, fullScore);
+
+        // 2. 作废历史爽约流水与订单爽约标记，避免恢复后被旧记录立即再次触发限制
+        int voidedLogs = creditLogMapper.voidNoShowLogs(userId);
+        orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
+                .eq(Orders::getUserId, userId)
+                .eq(Orders::getIsNoShow, 1)
+                .set(Orders::getIsNoShow, 0));
+
+        // 3. 恢复流水（FR-UC-053/054 留痕，type=2 恢复信用）
+        UserCreditLog restoreLog = new UserCreditLog();
+        restoreLog.setId(IdGenerator.nextId());
+        restoreLog.setUserId(userId);
+        restoreLog.setType(UserCreditLog.TYPE_RESTORE);
+        restoreLog.setScoreDelta(fullScore - before);
+        restoreLog.setReason("管理员手动恢复信用，信用分由 " + before + " 重置为 " + fullScore
+                + "，作废历史爽约记录 " + voidedLogs + " 条");
+        restoreLog.setOperatorId(operatorId);
+        creditLogMapper.insert(restoreLog);
+
+        // 4. 若处于限制中，同步解除（type=4 解除限制）
+        boolean unlimited = userMapper.casRemoveCreditLimit(userId, 0) > 0;
+        if (unlimited) {
+            UserCreditLog unLimitLog = new UserCreditLog();
+            unLimitLog.setId(IdGenerator.nextId());
+            unLimitLog.setUserId(userId);
+            unLimitLog.setType(UserCreditLog.TYPE_UNLIMIT);
+            unLimitLog.setScoreDelta(0);
+            unLimitLog.setReason("管理员恢复信用，同步解除预约限制");
+            unLimitLog.setOperatorId(operatorId);
+            creditLogMapper.insert(unLimitLog);
+        }
+
+        // 5. 站内信告知
+        messageService.sendSystemMessage(userId, "信用已恢复",
+                "您的信用分已由管理员恢复为 " + fullScore + " 分"
+                        + (unlimited ? "，预约限制已解除。" : "。") + "请珍惜信用按时签到。");
+        log.info("[Credit] FR-AD-014 管理员恢复信用: userId={}, before={}, limitRemoved={}, operator={}",
+                userId, before, unlimited, operatorId);
+        return before;
+    }
+
     /* ==================== FR-AD-011：申诉通过撤销爽约 ==================== */
 
     @Override
@@ -254,6 +308,12 @@ public class CreditServiceImpl implements CreditService {
         restoreLog.setReason("申诉通过，撤销订单 " + order.getOrderNo() + " 的爽约记录");
         restoreLog.setOperatorId(operatorId);
         creditLogMapper.insert(restoreLog);
+
+        // 2.1 作废该订单的爽约流水与订单爽约标记（信用页明细与 30 天统计同步消失）
+        creditLogMapper.voidNoShowLogByOrder(orderId);
+        orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
+                .eq(Orders::getId, orderId)
+                .set(Orders::getIsNoShow, 0));
 
         // 3. 若用户因此单爽约被限制且仍处限制中 → 解除限制（管理员已认定爽约误判）
         User user = userMapper.selectById(order.getUserId());

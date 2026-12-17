@@ -127,6 +127,15 @@
             </el-descriptions-item>
           </el-descriptions>
 
+          <!-- 信用管理：解除限制 / 恢复信用分 -->
+          <div v-if="detail.baseInfo.creditStatus === 1 || detail.baseInfo.creditScore < 100" class="credit-actions">
+            <el-button v-if="detail.baseInfo.creditStatus === 1" type="warning" size="small"
+                       @click="onRemoveLimit">解除信用限制</el-button>
+            <el-button type="primary" size="small" plain @click="onRestoreCredit">
+              恢复信用分至 100
+            </el-button>
+          </div>
+
           <h4 class="section-title">学习记录（最近 20 笔）</h4>
           <el-table :data="detail.studyRecords" size="small" max-height="320" border>
             <el-table-column prop="orderNo" label="订单号" min-width="160" show-overflow-tooltip />
@@ -178,7 +187,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh } from '@element-plus/icons-vue'
-import { pageUsers, getUserDetail, disableUser, enableUser } from '@/api/user'
+import { pageUsers, getUserDetail, disableUser, enableUser, removeCreditLimit, restoreUserCredit } from '@/api/user'
 
 defineOptions({ name: 'UserList' })
 
@@ -263,6 +272,55 @@ const onToggle = async (row, disable) => {
   }
 }
 
+/** 刷新详情与列表（信用操作后） */
+const refreshDetail = async () => {
+  if (!detail.value) return
+  detail.value = await getUserDetail(detail.value.baseInfo.id)
+  load()
+}
+
+/** 解除信用限制（仅解除限制，不恢复信用分） */
+const onRemoveLimit = async () => {
+  const row = detail.value.baseInfo
+  try {
+    await ElMessageBox.confirm(
+      `确定解除用户「${row.nickname || row.id}」的信用限制吗？解除后该用户可立即预约。`,
+      '解除信用限制',
+      { type: 'warning', confirmButtonText: '解除', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  try {
+    await removeCreditLimit(row.id)
+    ElMessage.success('已解除信用限制')
+    await refreshDetail()
+  } catch (e) {
+    ElMessage.error(e?.message || '操作失败')
+  }
+}
+
+/** 恢复信用：信用分重置为 100、爽约计数清零并解除限制 */
+const onRestoreCredit = async () => {
+  const row = detail.value.baseInfo
+  try {
+    await ElMessageBox.confirm(
+      `确定将用户「${row.nickname || row.id}」的信用分恢复为 100 分吗？${row.creditStatus === 1 ? '同时会解除其预约限制。' : ''}`,
+      '恢复信用分',
+      { type: 'warning', confirmButtonText: '恢复', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  try {
+    await restoreUserCredit(row.id)
+    ElMessage.success('信用已恢复')
+    await refreshDetail()
+  } catch (e) {
+    ElMessage.error(e?.message || '操作失败')
+  }
+}
+
 onMounted(load)
 </script>
 
@@ -292,6 +350,11 @@ onMounted(load)
 }
 .tag-gap {
   margin-left: 4px;
+}
+.credit-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
 }
 .pager {
   margin-top: 16px;

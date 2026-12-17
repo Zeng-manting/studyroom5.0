@@ -152,7 +152,7 @@ function confirmCancel(o) {
     title: '取消订单',
     content: o.status === 0
       ? '订单尚未支付，取消不产生扣款，确认取消吗？'
-      : '提前 60 分钟以上取消全额退款，15～60 分钟退 90%，15 分钟内退 70%，确认取消吗？',
+      : '提前 60 分钟及以上取消全额退款，15～60 分钟退 90%，15 分钟内退 70%，确认取消吗？',
     confirmColor: '#e74c3c',
     success: async (res) => {
       if (!res.confirm) return

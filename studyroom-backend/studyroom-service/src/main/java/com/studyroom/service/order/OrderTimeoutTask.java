@@ -1,30 +1,23 @@
 package com.studyroom.service.order;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.studyroom.common.constants.CommonConstants;
-import com.studyroom.common.utils.IdGenerator;
-import com.studyroom.entity.order.OrderRefund;
 import com.studyroom.entity.order.Orders;
 import com.studyroom.mapper.order.OrderMapper;
-import com.studyroom.mapper.order.OrderRefundMapper;
 import com.studyroom.service.coupon.CouponService;
 import com.studyroom.service.message.MessageService;
 import com.studyroom.service.user.CreditService;
-import com.studyroom.service.user.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 /**
  * 订单超时任务处理器（FR-SY-002 延迟队列消费端）
  * <ul>
  *   <li>FR-UC-025 支付超时：15 分钟未支付自动取消 + 释放优惠券绑定</li>
- *   <li>FR-UC-026 未签到取消：开始后 30 分钟未签到自动取消 + 标记爽约 + 按比例退款</li>
+ *   <li>FR-UC-026 未签到取消：开始后 30 分钟未签到自动取消 + 标记爽约 + 不退款 + 券作废</li>
  *   <li>FR-UC-033 暂停超时：暂停 30 分钟未回座自动结算（委托 {@link OrderUsageService}）</li>
  * </ul>
  * <p>所有状态流转均使用 CAS（WHERE status = 期望值），天然幂等：
@@ -36,12 +29,9 @@ import java.time.LocalDateTime;
 public class OrderTimeoutTask {
 
     private final OrderMapper orderMapper;
-    private final OrderRefundMapper orderRefundMapper;
     private final CouponService couponService;
-    private final WalletService walletService;
     private final OrderUsageService orderUsageService;
     private final MessageService messageService;
-    private final EmailService emailService;
     private final CreditService creditService;
 
     /**
@@ -82,9 +72,11 @@ public class OrderTimeoutTask {
 
     /**
      * 未签到自动取消（FR-UC-026）
-     * <p>已预约(status=1) 且开始后 30 分钟仍未签到 → 标记爽约、
-     * 按阶梯退款（此时距开始已超时 → 70% 档）、取消订单、释放券，
-     * 并触发爽约信用记账（FR-UC-053/054：扣分 + 30 天计数，达 3 次限制预约 7 天）。</p>
+     * <p>已预约(status=1) 且开始后 30 分钟仍未签到 → 标记爽约、<b>不退款</b>、
+     * 优惠券作废、取消订单，并触发爽约信用记账（FR-UC-053/054：
+     * 扣分 + 30 天计数，达 3 次限制预约 7 天）。</p>
+     * <p>爽约属于座位被白占的场景，不适用主动取消的阶梯退款规则：
+     * 阶梯退款只奖励"提前告知、座位还能再售"的行为。</p>
      */
     @Transactional(rollbackFor = Exception.class)
     public void handleNoShowCancel(Long orderId) {
@@ -99,11 +91,8 @@ public class OrderTimeoutTask {
             return;
         }
         LocalDateTime now = LocalDateTime.now();
-        // FR-UC-027 阶梯退款：已过开始时间 → <15 分钟档 70%
-        BigDecimal ratio = refundRatio(now, order.getStartTime());
-        BigDecimal refund = order.getPayAmount().multiply(ratio).setScale(2, RoundingMode.HALF_UP);
 
-        // CAS：status 1 → 6（已退款），同时标记爽约
+        // CAS：status 1 → 6（已取消），同时标记爽约；爽约不退款，金额记 0
         int rows = orderMapper.update(null, new LambdaUpdateWrapper<Orders>()
                 .eq(Orders::getId, orderId)
                 .eq(Orders::getStatus, Orders.STATUS_RESERVED)
@@ -111,41 +100,22 @@ public class OrderTimeoutTask {
                 .set(Orders::getIsNoShow, 1)
                 .set(Orders::getCancelTime, now)
                 .set(Orders::getCancelReason, "开始后30分钟未签到，系统自动取消")
-                .set(Orders::getRefundAmount, refund)
-                .set(Orders::getRefundTime, now)
-                .set(Orders::getRefundReason,
-                        "未签到自动取消，按" + ratio.multiply(BigDecimal.valueOf(100))
-                                .stripTrailingZeros().toPlainString() + "%比例退款"));
+                .set(Orders::getRefundAmount, 0)
+                .set(Orders::getRefundReason, "爽约不退款"));
         if (rows == 0) {
             return; // 并发：用户恰好此刻签到/取消成功
         }
-        // 退款回充余额（FR-UC-026 按比例退款）
-        walletService.refundToBalance(order.getUserId(), refund, orderId,
-                "未签到自动取消退款 " + order.getOrderNo());
-        // 退款留痕（管理端财务-退款记录的数据来源）
-        OrderRefund refundRecord = new OrderRefund();
-        refundRecord.setId(IdGenerator.nextId());
-        refundRecord.setOrderId(orderId);
-        refundRecord.setRefundAmount(refund);
-        refundRecord.setRefundType(OrderRefund.TYPE_NO_SHOW);
-        refundRecord.setStepType("LT_15");
-        refundRecord.setRatio(ratio);
-        refundRecord.setRefundReason("开始后30分钟未签到，系统自动取消并退款");
-        refundRecord.setStatus(1);
-        refundRecord.setRefundTime(now);
-        orderRefundMapper.insert(refundRecord);
-        // 释放优惠券
-        couponService.releaseFromOrder(order.getCouponId(), orderId);
+        // 爽约不退款，不写退款记录（避免财务页出现"爽约退款 ¥0.00"）
+        // 优惠券作废：不退券，否则"不退钱但券还在"会让爽约惩罚落空
+        couponService.voidForOrder(order.getCouponId(), orderId);
         // FR-UC-053/054 爽约信用记账：扣信用分 + 30 天计数，达 3 次自动置 7 天预约限制
         creditService.recordNoShow(order);
-        // FR-UC-045 消息推送 + FR-UC-046 邮件兜底（爽约取消退款）
+        // FR-UC-045 消息推送（爽约取消，不涉及退款）
         messageService.sendOrderMessage(order.getUserId(), "未签到订单已取消",
-                "订单 " + order.getOrderNo() + " 开始后 30 分钟未签到，已自动取消并标记爽约，"
-                        + "退款 ¥" + refund + " 已退回账户余额。", orderId);
-        emailService.sendRefundNotify(order.getUserId(), order.getOrderNo(), refund,
-                "开始后30分钟未签到自动取消");
-        log.info("[OrderTimeoutTask] FR-UC-026 未签到自动取消: orderNo={}, refund={}",
-                order.getOrderNo(), refund);
+                "订单 " + order.getOrderNo() + " 开始后 30 分钟未签到，已自动取消并标记爽约。"
+                        + "按爽约规则本单不退款，已扣除信用分。", orderId);
+        log.info("[OrderTimeoutTask] FR-UC-026 未签到自动取消（爽约不退款）: orderNo={}",
+                order.getOrderNo());
     }
 
     /**
@@ -155,22 +125,5 @@ public class OrderTimeoutTask {
      */
     public void handlePauseTimeout(Long orderId, Long pauseId) {
         orderUsageService.settlePauseTimeout(orderId, pauseId);
-    }
-
-    /**
-     * 阶梯退款比例（FR-UC-027）：
-     * 距开始 &gt;60min → 100%；15~60min → 90%；&lt;15min（含已开始）→ 70%
-     */
-    private BigDecimal refundRatio(LocalDateTime cancelTime, LocalDateTime startTime) {
-        long minutes = java.time.Duration.between(startTime, cancelTime).toMinutes();
-        // minutes < 0 表示尚未开始（提前取消）
-        long before = minutes < 0 ? -minutes : 0;
-        if (before > CommonConstants.REFUND_FULL_MINUTES) {
-            return BigDecimal.ONE;
-        } else if (before >= 15) {
-            return CommonConstants.REFUND_RATIO_90;
-        } else {
-            return CommonConstants.REFUND_RATIO_70;
-        }
     }
 }

@@ -27,7 +27,7 @@
     <!-- 规则说明（FR-UC-053/054） -->
     <view class="card">
       <view class="card-title">信用规则</view>
-      <view class="rule-item">· 订单开始后 30 分钟未签到将被自动取消并记为一次爽约</view>
+      <view class="rule-item">· 订单开始后 30 分钟未签到将被自动取消并记为一次爽约，不退款且优惠券作废</view>
       <view class="rule-item">· 每次爽约扣 10 信用分（下限 0）</view>
       <view class="rule-item">· 30 天内爽约满 3 次，将限制预约 7 天，到期自动恢复</view>
       <view class="rule-item">· 限制期内无法下单，如有疑问请联系门店客服</view>

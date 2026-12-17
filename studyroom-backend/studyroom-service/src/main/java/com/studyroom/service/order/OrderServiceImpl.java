@@ -353,10 +353,14 @@ public class OrderServiceImpl implements OrderService {
             return toDetailVO(orderMapper.selectById(orderId));
         }
 
-        // 已预约：阶梯退款
+        // 已预约：阶梯退款（仅开始前可取消；开始后属爽约场景，不退款）
         if (order.getStatus() == Orders.STATUS_RESERVED) {
             if (order.getSignTime() != null) {
                 throw new BusinessException(ResultCode.BUSINESS_ERROR, "已签到订单不可取消，如需退款请提交申诉");
+            }
+            if (order.getStartTime() != null && !LocalDateTime.now().isBefore(order.getStartTime())) {
+                throw new BusinessException(ResultCode.BUSINESS_ERROR,
+                        "预约已开始，无法取消；开始后30分钟未签到将自动取消且不退款");
             }
             BigDecimal ratio = calcRefundRatio(LocalDateTime.now(), order.getStartTime());
             BigDecimal refund = order.getPayAmount().multiply(ratio).setScale(2, RoundingMode.HALF_UP);
@@ -488,12 +492,12 @@ public class OrderServiceImpl implements OrderService {
     public BigDecimal calcRefundRatio(LocalDateTime cancelTime, LocalDateTime startTime) {
         long minutes = Duration.between(startTime, cancelTime).toMinutes();
         long before = minutes < 0 ? -minutes : 0; // 提前取消的分钟数
-        if (before > CommonConstants.REFUND_FULL_MINUTES) {
-            return BigDecimal.ONE;                                  // >60 分钟：全退
+        if (before >= CommonConstants.REFUND_FULL_MINUTES) {
+            return BigDecimal.ONE;                                  // ≥60 分钟：全退
         } else if (before >= 15) {
             return CommonConstants.REFUND_RATIO_90;                 // 15~60 分钟：退 90%
         } else {
-            return CommonConstants.REFUND_RATIO_70;                 // <15 分钟（含已开始）：退 70%
+            return CommonConstants.REFUND_RATIO_70;                 // <15 分钟：退 70%
         }
     }
 

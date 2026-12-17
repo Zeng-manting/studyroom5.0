@@ -99,13 +99,15 @@
         </view>
       </view>
 
-      <!-- 退款规则：与后端阶梯退款口径一致（FR-UC-027） -->
+      <!-- 退款规则：与后端阶梯退款口径一致（FR-UC-027 + FR-UC-026） -->
       <view class="card refund-card">
         <view class="card-title">退款说明</view>
-        <view class="refund-line">· 开始前提前 60 分钟以上取消：全额退款</view>
+        <view class="refund-line">· 开始前提前 60 分钟及以上取消：全额退款</view>
         <view class="refund-line">· 开始前 15～60 分钟取消：退款 90%</view>
         <view class="refund-line">· 开始前 15 分钟内取消：退款 70%</view>
-        <view class="refund-line">· 退款退回账户余额，优惠券自动释放</view>
+        <view class="refund-line">· 开始后 30 分钟未签到视为爽约：不退款、优惠券作废并扣信用分</view>
+        <view class="refund-line">· 已签到后提前结束：距结束 2 小时以上且剩余超半，退未使用金额的 30%；其余不退</view>
+        <view class="refund-line">· 取消退款退回账户余额，优惠券自动释放</view>
       </view>
     </view>
 

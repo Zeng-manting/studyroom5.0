@@ -1,10 +1,14 @@
 package com.studyroom.web.controller.admin;
 
+import com.studyroom.common.annotation.CurrentUser;
+import com.studyroom.common.login.LoginUser;
 import com.studyroom.common.result.PageResult;
 import com.studyroom.common.result.Result;
+import com.studyroom.common.result.ResultCode;
 import com.studyroom.entity.vo.admin.AdminUserDetailVO;
 import com.studyroom.entity.vo.admin.AdminUserListVO;
 import com.studyroom.service.admin.AdminUserService;
+import com.studyroom.service.user.CreditService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -29,6 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   <tr><td>GET</td><td>/api/admin/user/{id}</td><td>用户详情：基本信息 + 学习记录 + 评价记录</td></tr>
  *   <tr><td>POST</td><td>/api/admin/user/{id}/disable</td><td>禁用账号（校验无进行中订单）</td></tr>
  *   <tr><td>POST</td><td>/api/admin/user/{id}/enable</td><td>启用账号</td></tr>
+ *   <tr><td>POST</td><td>/api/admin/user/{id}/credit/remove-limit</td><td>解除信用限制（FR-UC-054）</td></tr>
+ *   <tr><td>POST</td><td>/api/admin/user/{id}/credit/restore</td><td>恢复信用分并解除限制</td></tr>
  * </table>
  *
  * @author studyroom
@@ -43,6 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
+    private final CreditService creditService;
 
     @GetMapping("/page")
     @ApiOperation("用户列表（昵称模糊/账号状态/信用状态筛选，分页 20 条）")
@@ -73,6 +80,22 @@ public class AdminUserController {
     @ApiOperation("启用账号")
     public Result<Void> enable(@PathVariable Long userId) {
         adminUserService.toggleStatus(userId, false);
+        return Result.ok();
+    }
+
+    @PostMapping("/{userId}/credit/remove-limit")
+    @ApiOperation("解除信用限制（用户非限制中时幂等返回）")
+    public Result<Void> removeCreditLimit(@PathVariable Long userId,
+                                          @CurrentUser LoginUser admin) {
+        boolean removed = creditService.adminRemoveLimit(userId, admin.getId());
+        return removed ? Result.ok() : Result.fail(ResultCode.PARAM_ERROR, "该用户当前不在信用限制中");
+    }
+
+    @PostMapping("/{userId}/credit/restore")
+    @ApiOperation("恢复信用：信用分重置为满分、爽约计数清零，并解除限制")
+    public Result<Void> restoreCredit(@PathVariable Long userId,
+                                      @CurrentUser LoginUser admin) {
+        creditService.adminRestoreCredit(userId, admin.getId());
         return Result.ok();
     }
 }

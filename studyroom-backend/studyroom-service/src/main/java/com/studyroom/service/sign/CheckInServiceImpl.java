@@ -130,7 +130,7 @@ public class CheckInServiceImpl implements CheckInService {
                     "未找到该门店的有效预约订单（请确认订单已支付且尚未签到）", null);
         }
 
-        // ---------- ④ 时间窗口 ±15 分钟（FR-UC-030 ④） ----------
+        // ---------- ④ 时间窗口：开始前 15 分钟 ~ 开始后 30 分钟（FR-UC-030 ④） ----------
         Orders order = null;
         for (Orders candidate : candidates) {
             LocalDateTime windowStart = candidate.getStartTime()

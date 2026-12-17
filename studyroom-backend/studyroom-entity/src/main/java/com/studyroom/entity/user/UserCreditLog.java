@@ -59,6 +59,10 @@ public class UserCreditLog implements Serializable {
     @ApiModelProperty("操作人（管理员ID；系统自动为 NULL）")
     private Long operatorId;
 
+    /** 爽约流水是否已作废：申诉通过、管理员恢复信用后置 1，统计爽约次数时不计入 */
+    @ApiModelProperty("是否作废：0正常 1已作废（申诉通过/管理员恢复信用）")
+    private Integer voided;
+
     /** 本表仅 create_time，无 update_time/deleted（append-only 流水） */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

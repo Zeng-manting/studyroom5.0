@@ -62,11 +62,12 @@ DROP TABLE IF EXISTS `user_credit_log`;
 CREATE TABLE `user_credit_log` (
     `id`           BIGINT       NOT NULL                COMMENT '雪花ID',
     `user_id`      BIGINT       NOT NULL                COMMENT '用户ID',
-    `order_id`     BIGINT       NOT NULL                COMMENT '关联订单ID',
+    `order_id`     BIGINT       DEFAULT NULL            COMMENT '关联订单ID（手动操作/系统恢复可空）',
     `type`         TINYINT      NOT NULL                COMMENT '类型：1爽约扣分 2恢复信用 3限制预约 4解除限制',
     `score_delta`  INT          DEFAULT 0               COMMENT '信用分变化',
     `reason`       VARCHAR(255) DEFAULT NULL            COMMENT '原因说明',
     `operator_id`  BIGINT       DEFAULT NULL            COMMENT '操作人（管理员/系统），系统为 NULL',
+    `voided`       TINYINT      NOT NULL DEFAULT 0      COMMENT '是否作废：0正常 1已作废（申诉通过/管理员恢复信用）',
     `create_time`  DATETIME     DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     KEY `idx_user_time` (`user_id`, `create_time`),

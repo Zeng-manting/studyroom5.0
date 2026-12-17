@@ -15,3 +15,9 @@ export const disableUser = (userId) => request.post(`/admin/user/${userId}/disab
 
 /** 启用账号 */
 export const enableUser = (userId) => request.post(`/admin/user/${userId}/enable`)
+
+/** 解除信用限制（FR-UC-054） */
+export const removeCreditLimit = (userId) => request.post(`/admin/user/${userId}/credit/remove-limit`)
+
+/** 恢复信用：信用分重置为满分并解除限制 */
+export const restoreUserCredit = (userId) => request.post(`/admin/user/${userId}/credit/restore`)

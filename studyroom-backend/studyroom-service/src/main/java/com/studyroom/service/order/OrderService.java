@@ -57,7 +57,7 @@ public interface OrderService {
      * 用户主动取消订单（FR-UC-027 阶梯退款）
      * <ul>
      *   <li>待支付：直接取消，释放券</li>
-     *   <li>已预约且未开始：&gt;60min 全退；15~60min 退 90%；&lt;15min 退 70%</li>
+     *   <li>已预约且未开始：≥60min 全退；15~60min 退 90%；&lt;15min 退 70%</li>
      *   <li>已签到/进行中：不可取消（提示申诉，FR-UC-037 属模块6/7）</li>
      * </ul>
      */

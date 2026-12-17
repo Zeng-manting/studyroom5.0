@@ -7,14 +7,14 @@
       <view class="scan-title">扫码签到</view>
       <view class="scan-desc">
         到达门店后，扫描桌面/入口处张贴的签到码即可完成签到。
-        签到需满足：门店签到码有效、有已支付订单、预约开始前后15分钟内、距门店100米以内。
+        签到需满足：门店签到码有效、有已支付订单、预约开始前15分钟至开始后30分钟内、距门店100米以内。
       </view>
       <view class="tip-card">
         <view class="tip-title">签到五重校验</view>
         <view class="tip-item">① 二维码 AES 解密</view>
         <view class="tip-item">② HMAC 防篡改验签</view>
         <view class="tip-item">③ 有效订单校验</view>
-        <view class="tip-item">④ 时间窗口（开始±15分钟）</view>
+        <view class="tip-item">④ 时间窗口（开始前15分钟至开始后30分钟）</view>
         <view class="tip-item">⑤ GPS 距离（≤100米）</view>
       </view>
       <!-- #ifdef MP-WEIXIN -->
