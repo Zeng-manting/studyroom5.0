@@ -70,7 +70,7 @@
             <el-input v-model="form.latitude" placeholder="纬度，如 31.230400" />
             <el-input v-model="form.longitude" placeholder="经度，如 121.473700" />
           </div>
-          <div class="muted tip">签到 GPS 校验依据（FR-UC-030 距离 ≤100 米），为空则跳过校验</div>
+          <div class="muted tip">签到定位校验依据（距离 ≤100 米），为空则跳过校验</div>
         </el-form-item>
         <el-form-item label="设施标签">
           <div class="facilities">
@@ -103,7 +103,7 @@
           <el-input
             v-model="imageUrlInput"
             size="small"
-            placeholder="输入图片 URL 回车添加（环境轮播图，FR-UC-015）"
+            placeholder="输入图片 URL 回车添加（环境轮播图）"
             @keyup.enter="addImage"
           />
         </el-form-item>

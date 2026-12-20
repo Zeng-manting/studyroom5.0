@@ -48,8 +48,8 @@ request.interceptors.response.use(
       }
       return Promise.reject(new Error(res.message || '未登录'))
     }
-    ElMessage.error(res.message || '操作失败')
-    return Promise.reject(new Error(res.message || '操作失败'))
+    ElMessage.error(res.message || '操作失败，请稍后重试')
+    return Promise.reject(new Error(res.message || '操作失败，请稍后重试'))
   },
   (error) => {
     // HTTP 状态层错误（含 Security 过滤器直出的 401/403）

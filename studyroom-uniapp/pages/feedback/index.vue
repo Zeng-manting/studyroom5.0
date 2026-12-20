@@ -12,7 +12,7 @@
 
       <!-- 反馈内容 5-1000 字 -->
       <textarea v-model="form.content" class="content-input"
-                placeholder="请详细描述您的问题或建议（至少 5 个字）" :maxlength="1000" />
+                placeholder="请详细描述你遇到的问题或建议（至少 5 个字）" :maxlength="1000" />
       <view class="word-count">{{ form.content.length }}/1000</view>
 
       <!-- 截图（选填，≤6 张） -->
@@ -54,7 +54,7 @@ function chooseImg() {
     count: 6 - form.images.length,
     sizeType: ['compressed'],
     success: async (res) => {
-      uni.showLoading({ title: '上传中' })
+      uni.showLoading({ title: '上传中…' })
       try {
         for (const p of res.tempFilePaths) {
           const url = await request.upload(p, 'feedback')
@@ -79,7 +79,7 @@ async function onSubmit() {
   submitting.value = true
   try {
     await submitFeedback({ type: form.type, content: form.content.trim(), images: form.images })
-    uni.showToast({ title: '提交成功，感谢反馈', icon: 'success' })
+    uni.showToast({ title: '反馈已提交', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 800)
   } catch (e) { /* 请求层已提示 */ } finally {
     submitting.value = false

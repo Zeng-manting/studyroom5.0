@@ -55,7 +55,7 @@ const scenes = [
   { key: 'endSoon', label: '即将结束', desc: '预约结束前 15 分钟提醒' },
   { key: 'cancel', label: '订单取消', desc: '订单取消/退款通知' },
   { key: 'refund', label: '退款到账', desc: '退款完成后通知' },
-  { key: 'timeout', label: '爽约提醒', desc: '超时未签到取消通知' }
+  { key: 'timeout', label: '爽约提醒', desc: '超时未签到自动取消时提醒' }
 ]
 
 /** 已订阅场景集合（默认全开） */
@@ -101,9 +101,9 @@ function clearCache() {
         const info = uni.getStorageInfoSync()
         info.keys.filter((k) => !KEEP.includes(k)).forEach((k) => uni.removeStorageSync(k))
         loadCache()
-        uni.showToast({ title: '清理完成', icon: 'success' })
+        uni.showToast({ title: '缓存已清理', icon: 'success' })
       } catch (e) {
-        uni.showToast({ title: '清理失败', icon: 'none' })
+        uni.showToast({ title: '清理失败，请稍后重试', icon: 'none' })
       }
     }
   })
@@ -116,7 +116,7 @@ function goPrivacy() {
   // FR-UC-050 隐私政策说明弹窗
   uni.showModal({
     title: '隐私政策',
-    content: '我们仅收集为您提供服务所必需的信息（微信昵称头像、预约记录、签到定位），数据加密存储，不会向第三方提供。可随时在个人资料中修改或解绑。',
+    content: '我们仅收集为你提供服务所必需的信息（微信昵称头像、预约记录、签到定位），数据加密存储，不会向第三方提供。可随时在个人资料中修改或解绑。',
     showCancel: false,
     confirmText: '我知道了'
   })

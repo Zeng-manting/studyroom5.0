@@ -25,16 +25,10 @@ export const cancelOrder = (orderId) => request.post(`/order/${orderId}/cancel`)
 /** 订单详情（FR-UC-022/028） */
 export const getOrderDetail = (orderId) => request.get(`/order/${orderId}`)
 
-/* ==================== 模块6：使用中/暂停/结束（FR-UC-031/033/034） ==================== */
+/* ==================== 模块6：使用中/结束（FR-UC-031/034） ==================== */
 
-/** 使用中状态（FR-UC-031：剩余时间/暂停状态/结算结果） */
+/** 使用中状态（FR-UC-031：剩余时间/结算结果） */
 export const getUsage = (orderId) => request.get(`/order/${orderId}/usage`)
-
-/** 中途临时离座（FR-UC-033：暂停计时，保留30分钟） */
-export const pauseOrder = (orderId) => request.post(`/order/${orderId}/pause`)
-
-/** 回座恢复使用（FR-UC-033） */
-export const resumeOrder = (orderId) => request.post(`/order/${orderId}/resume`)
 
 /** 离场结束使用（FR-UC-034：实际时长结算 + 满足善意条款退未使用金额 30%） */
 export const endOrder = (orderId) => request.post(`/order/${orderId}/end`)

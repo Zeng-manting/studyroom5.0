@@ -16,7 +16,7 @@ public class TimelineVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty("节点类型：create/pay/sign/pause/resume/end/cancel/refund/appeal")
+    @ApiModelProperty("节点类型：create/pay/sign/end/cancel/refund/appeal")
     private String type;
 
     @ApiModelProperty("节点标题")

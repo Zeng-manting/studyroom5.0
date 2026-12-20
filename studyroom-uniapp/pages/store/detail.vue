@@ -104,7 +104,7 @@
         <view class="time-section">
           <view class="section-head">
             <text>预约时间</text>
-            <text class="section-note">5分钟取整 · 30分钟起订</text>
+            <text class="section-note">5 分钟取整 · 30 分钟起订</text>
           </view>
           <view v-if="blacklist && blacklist.allDayClosed" class="closed-tip">
             当日全天闭店休息，请选择其他日期
@@ -144,7 +144,7 @@
       </view>
     </view>
 
-    <view v-else class="loading">加载中...</view>
+    <view v-else class="loading">加载中…</view>
   </view>
 </template>
 
@@ -214,13 +214,13 @@ const customHourly = computed(() => customPkg.value ? Number(customPkg.value.pri
 
 const DURATION_PRESETS = [
   { minutes: 30, label: '半小时' },
-  { minutes: 60, label: '1小时' },
-  { minutes: 90, label: '1.5小时' },
-  { minutes: 120, label: '2小时' },
-  { minutes: 180, label: '3小时' },
-  { minutes: 240, label: '4小时' },
-  { minutes: 360, label: '6小时' },
-  { minutes: 480, label: '8小时' }
+  { minutes: 60, label: '1 小时' },
+  { minutes: 90, label: '1.5 小时' },
+  { minutes: 120, label: '2 小时' },
+  { minutes: 180, label: '3 小时' },
+  { minutes: 240, label: '4 小时' },
+  { minutes: 360, label: '6 小时' },
+  { minutes: 480, label: '8 小时' }
 ]
 
 // 可选时长：未选开始时间时也可先选时长；确定时段后校验闭店与黑名单
@@ -291,7 +291,7 @@ function overlapsBlacklist(start, end) {
 function packageDurationText(p) {
   if (!p) return ''
   const unitLabels = { hour: '小时', day: '天', week: '周', month: '个月' }
-  return `${p.durationValue || 1}${unitLabels[p.unit || 'hour'] || ''}`
+  return `${p.durationValue || 1} ${unitLabels[p.unit || 'hour'] || ''}`
 }
 
 function switchMode(mode) {
@@ -331,15 +331,15 @@ function onTimePickerChange(e) {
   const now = dayjs()
   if (selectedDate.value === now.format('YYYY-MM-DD')
       && rounded <= now.hour() * 60 + now.minute()) {
-    uni.showToast({ title: '该时间已过，请选择更晚的时间', icon: 'none' })
+    uni.showToast({ title: '该时间已过，请选择其他时间', icon: 'none' })
     return
   }
   if (rounded + 30 > businessRange.value.close) {
-    uni.showToast({ title: '闭店前需预留至少 30 分钟', icon: 'none' })
+    uni.showToast({ title: '距闭店不足 30 分钟，请选择其他时间', icon: 'none' })
     return
   }
   if (overlapsBlacklist(rounded, rounded + 30)) {
-    uni.showToast({ title: '该时段门店闭店休息，请更换时间', icon: 'none' })
+    uni.showToast({ title: '该时段门店闭店休息，请选择其他时间', icon: 'none' })
     return
   }
   selectedTime.value = toText(rounded)

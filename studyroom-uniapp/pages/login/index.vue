@@ -12,12 +12,12 @@
       <input
         class="account-input"
         v-model="account"
-        placeholder="2-32 位字母 / 数字 / 中文"
+        placeholder="2～32 位字母、数字或中文"
         :maxlength="32"
         confirm-type="done"
         @confirm="onLogin"
       />
-      <view class="tips">首次登录自动注册，同一账号数据互通。</view>
+      <view class="tips">首次登录将自动注册，预约记录与余额保留在同一账号。</view>
       <button class="btn-primary" :loading="loading" :disabled="loading" @click="onLogin">
         {{ loading ? '登录中…' : '登录' }}
       </button>

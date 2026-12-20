@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 订单使用中 VO（FR-UC-031 使用中页 / FR-UC-033 暂停状态 / FR-UC-034 结算结果）
+ * 订单使用中 VO（FR-UC-031 使用中页 / FR-UC-034 结算结果）
  */
 @Data
 @ApiModel("订单使用状态")
@@ -41,23 +41,8 @@ public class OrderUsageVO {
     @ApiModelProperty("签到时间")
     private LocalDateTime signTime;
 
-    @ApiModelProperty("剩余使用分钟数（含暂停态展示，结束订单后为0）")
+    @ApiModelProperty("剩余使用分钟数（结束订单后为0）")
     private Integer remainingMinutes;
-
-    @ApiModelProperty("是否暂停中（FR-UC-033）")
-    private Boolean paused;
-
-    @ApiModelProperty("暂停截止时间（超时自动结算）")
-    private LocalDateTime pauseDeadline;
-
-    @ApiModelProperty("距离暂停截止剩余分钟数（未暂停为空）")
-    private Integer pauseRemainingMinutes;
-
-    @ApiModelProperty("累计暂停次数")
-    private Integer pauseCount;
-
-    @ApiModelProperty("累计暂停分钟数（结束结算时计算）")
-    private Integer totalPausedMinutes;
 
     @ApiModelProperty("实际结束时间（FR-UC-034）")
     private LocalDateTime actualEndTime;
@@ -71,6 +56,6 @@ public class OrderUsageVO {
     @ApiModelProperty("已续时次数（FR-UC-055）")
     private Integer extendCount;
 
-    @ApiModelProperty("是否可续时（FR-UC-055：进行中且未暂停）")
+    @ApiModelProperty("是否可续时（FR-UC-055：进行中且时段未结束）")
     private Boolean extendable;
 }

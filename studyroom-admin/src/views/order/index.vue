@@ -283,7 +283,7 @@ async function onRefundSubmit() {
   refundSubmitting.value = true
   try {
     await submitRefund(preview.value.orderId, refundForm.amount, refundForm.reason.trim())
-    ElMessage.success('退款成功，已回充用户余额并通知')
+    ElMessage.success('退款成功，已退回用户余额并通知用户')
     refundVisible.value = false
     load()
   } finally {

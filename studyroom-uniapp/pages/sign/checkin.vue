@@ -6,16 +6,16 @@
       <view class="scan-icon">📷</view>
       <view class="scan-title">扫码签到</view>
       <view class="scan-desc">
-        到达门店后，扫描桌面/入口处张贴的签到码即可完成签到。
-        签到需满足：门店签到码有效、有已支付订单、预约开始前15分钟至开始后30分钟内、距门店100米以内。
+        到达门店后，扫描桌面或入口处张贴的签到码即可完成签到。
+        签到需满足：签到码有效、有已支付订单、预约开始前 15 分钟至开始后 30 分钟内、距门店 100 米以内。
       </view>
       <view class="tip-card">
-        <view class="tip-title">签到五重校验</view>
-        <view class="tip-item">① 二维码 AES 解密</view>
-        <view class="tip-item">② HMAC 防篡改验签</view>
-        <view class="tip-item">③ 有效订单校验</view>
-        <view class="tip-item">④ 时间窗口（开始前15分钟至开始后30分钟）</view>
-        <view class="tip-item">⑤ GPS 距离（≤100米）</view>
+        <view class="tip-title">签到校验说明</view>
+        <view class="tip-item">① 签到码安全校验</view>
+        <view class="tip-item">② 防伪校验</view>
+        <view class="tip-item">③ 订单有效性校验</view>
+        <view class="tip-item">④ 签到时间校验（开始前 15 分钟至开始后 30 分钟）</view>
+        <view class="tip-item">⑤ 门店定位校验（距离 ≤100 米）</view>
       </view>
       <!-- #ifdef MP-WEIXIN -->
       <button class="btn-primary" :loading="locating" @click="startCheckIn">
@@ -63,7 +63,7 @@
       <!-- 申诉表单 -->
       <view v-if="!appealSubmitted" class="appeal-form">
         <view class="form-title">提交申诉</view>
-        <view class="form-desc">若确已到店，可提交申诉，管理员核实后会为您补记签到。</view>
+        <view class="form-desc">若确已到店，可提交申诉，管理员核实后会为你补记签到。</view>
 
         <view class="field-label">申诉原因</view>
         <picker :range="reasonTexts" @change="onReasonChange">
@@ -74,11 +74,11 @@
         <textarea
           v-model="appealDesc"
           class="appeal-textarea"
-          placeholder="请描述当时的情况（≤500字）"
+          placeholder="请描述当时的情况（≤500 字）"
           :maxlength="500"
         />
 
-        <view class="field-label">凭证图片（最多3张）</view>
+        <view class="field-label">凭证图片（最多 3 张）</view>
         <view class="img-list">
           <view v-for="(img, i) in appealImages" :key="i" class="img-item">
             <image :src="img" mode="aspectFill" />
@@ -95,7 +95,7 @@
       <view v-else class="appeal-done">
         <view class="done-icon">📨</view>
         <view class="done-title">申诉已提交</view>
-        <view class="done-desc">管理员将尽快核实处理，结果将通过消息通知您。</view>
+        <view class="done-desc">管理员将尽快核实处理，结果将通过消息通知你。</view>
         <button class="btn-plain" @click="goBack">返回</button>
       </view>
     </view>
@@ -223,7 +223,7 @@ export default {
         if (!first) return null
         const store = await getStoreDetail(first.id)
         if (store && store.latitude && store.longitude) {
-          uni.showToast({ title: '定位不可用，已按门店位置签到（H5 演示模式）', icon: 'none' })
+          uni.showToast({ title: '定位不可用，已按门店位置完成签到', icon: 'none' })
           return { latitude: Number(store.latitude), longitude: Number(store.longitude) }
         }
       } catch (e) { /* 忽略，按定位失败处理 */ }

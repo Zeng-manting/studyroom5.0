@@ -37,7 +37,7 @@
     <view class="card">
       <view class="card-title">爽约记录</view>
       <view v-if="!credit.noShows || credit.noShows.length === 0" class="empty-mini">
-        暂无爽约记录，继续保持哦
+        暂无爽约记录
       </view>
       <view v-for="n in credit.noShows" :key="n.orderId" class="noshow-row">
         <view class="noshow-info">
@@ -64,7 +64,7 @@
       </view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading" class="loading">加载中…</view>
   </view>
 </template>
 

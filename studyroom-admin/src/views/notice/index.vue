@@ -115,7 +115,7 @@
         </el-form-item>
         <el-form-item label="重要公告">
           <el-switch v-model="form.isImportant" :active-value="1" :inactive-value="0" />
-          <span class="muted tip-gap">开启后用户端将弹窗提醒（FR-UC-042）</span>
+          <span class="muted tip-gap">开启后用户端将弹窗提醒</span>
         </el-form-item>
         <el-form-item label="正文" prop="content">
           <!-- 轻量富文本：contenteditable + execCommand 工具栏 -->
@@ -276,7 +276,7 @@ const openEdit = async (row) => {
         fileUrl: a.fileUrl
       }))
     } catch (e) {
-      ElMessage.error('加载公告详情失败')
+      ElMessage.error('公告详情加载失败，请稍后重试')
     }
   } else {
     form.id = null
@@ -326,7 +326,7 @@ const onPublish = async (row) => {
     return
   }
   await publishNotice(row.id)
-  ElMessage.success('已发布')
+  ElMessage.success('公告已发布')
   load()
 }
 
@@ -339,7 +339,7 @@ const onOffline = async (row) => {
     return
   }
   await offlineNotice(row.id)
-  ElMessage.success('已下架')
+  ElMessage.success('公告已下架')
   load()
 }
 
@@ -353,7 +353,7 @@ const onDelete = async (row) => {
     return
   }
   await deleteNotice(row.id)
-  ElMessage.success('已删除')
+  ElMessage.success('公告已删除')
   load()
 }
 

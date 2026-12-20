@@ -87,7 +87,7 @@ function chooseImg() {
     count: 6 - images.value.length,
     sizeType: ['compressed'],
     success: async (res) => {
-      uni.showLoading({ title: '上传中' })
+      uni.showLoading({ title: '上传中…' })
       try {
         for (const p of res.tempFilePaths) {
           const url = await request.upload(p, 'review')
@@ -108,7 +108,7 @@ function previewImg(i) {
 
 async function onSubmit() {
   if (score.value === 0) {
-    uni.showToast({ title: '请先评分', icon: 'none' })
+    uni.showToast({ title: '请先选择星级评分', icon: 'none' })
     return
   }
   if (content.value.trim().length < 10) {
@@ -125,7 +125,7 @@ async function onSubmit() {
       images: images.value,
       anonymous: anonymous.value
     })
-    uni.showToast({ title: '评价成功', icon: 'success' })
+    uni.showToast({ title: '评价已提交', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 800)
   } catch (e) { /* 请求层已提示 */ } finally {
     submitting.value = false
@@ -133,7 +133,8 @@ async function onSubmit() {
 }
 
 onLoad((query) => {
-  orderId.value = Number(query.orderId)
+  // 19 位雪花 ID 超出 JS 安全整数范围，必须按字符串传递，禁止 Number() 转换
+  orderId.value = query.orderId
   storeName.value = decodeURIComponent(query.storeName || '')
 })
 </script>

@@ -7,7 +7,7 @@
         <el-card shadow="never">
           <template #header>
             <div class="card-header">
-              <span>套餐列表（用户端 FR-UC-019 数据源）</span>
+              <span>套餐列表</span>
               <el-button type="primary" @click="openPkg()">新建套餐</el-button>
             </div>
           </template>
@@ -288,7 +288,7 @@ async function submitPkg() {
   saving.value = true
   try {
     await savePackage({ ...pkgForm, originalPrice: pkgForm.originalPrice || null })
-    ElMessage.success('保存成功')
+    ElMessage.success('套餐已保存')
     pkgVisible.value = false
     loadTab()
   } finally {
@@ -298,9 +298,9 @@ async function submitPkg() {
 
 async function togglePkg(row) {
   const online = row.status !== 1
-  await ElMessageBox.confirm(`确定${online ? '上架' : '下架'}套餐「${row.packageName}」吗？`, '提示', { type: 'warning' })
+  await ElMessageBox.confirm(`确定${online ? '上架' : '下架'}套餐「${row.packageName}」吗？`, `${online ? '上架' : '下架'}套餐`, { type: 'warning' })
   await togglePackageStatus(row.packageId, online)
-  ElMessage.success(online ? '已上架' : '已下架')
+  ElMessage.success(online ? '套餐已上架' : '套餐已下架')
   loadTab()
 }
 
@@ -335,7 +335,7 @@ async function submitRule() {
     if (ruleMode.value === 'price') payload.extraRatio = null
     else payload.extraPrice = null
     await savePriceRule(payload)
-    ElMessage.success('保存成功')
+    ElMessage.success('加价规则已保存')
     ruleVisible.value = false
     loadTab()
   } finally {
@@ -344,9 +344,9 @@ async function submitRule() {
 }
 
 async function removeRule(row) {
-  await ElMessageBox.confirm('确定删除该加价规则吗？删除后立即生效。', '警告', { type: 'warning' })
+  await ElMessageBox.confirm('确定删除该加价规则吗？删除后立即生效。', '删除确认', { type: 'warning' })
   await deletePriceRule(row.ruleId)
-  ElMessage.success('已删除')
+  ElMessage.success('加价规则已删除')
   loadTab()
 }
 
@@ -372,7 +372,7 @@ async function submitSeatType() {
   saving.value = true
   try {
     await saveSeatType({ ...seatTypeForm })
-    ElMessage.success('保存成功')
+    ElMessage.success('座位类型已保存')
     seatTypeVisible.value = false
     loadTab()
   } finally {

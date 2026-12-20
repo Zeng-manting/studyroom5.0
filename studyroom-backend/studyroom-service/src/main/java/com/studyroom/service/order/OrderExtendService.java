@@ -11,7 +11,7 @@ import com.studyroom.entity.vo.order.OrderUsageVO;
  * <ul>
  *   <li>计费：按订单当前套餐单价折算（套餐价 ÷ 套餐总小时 = 元/小时 × 续时小时数）</li>
  *   <li>并发控制：Redisson 锁 order:extend:lock:{orderId} 保护"校验 + 支付 + 顺延"，
- *       与离场结算/暂停超时结算/重复续时并发安全；订单更新附 end_time CAS 双保险</li>
+ *       与离场结算/重复续时并发安全；订单更新附 end_time CAS 双保险</li>
  *   <li>续占座位：顺延 [原结束, 新结束) 时段前校验座位无新占用与本人无新预约冲突</li>
  * </ul>
  *

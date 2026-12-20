@@ -38,7 +38,7 @@
       </view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading" class="loading">加载中…</view>
     <view v-else-if="finished && messages.length > 0" class="loading">没有更多了</view>
   </view>
 </template>
@@ -128,7 +128,7 @@ function onDelete(m) {
         await deleteMessage(m.id)
         messages.value = messages.value.filter((x) => x.id !== m.id)
         if (!m.isRead && unreadTotal.value > 0) unreadTotal.value--
-        uni.showToast({ title: '已删除', icon: 'success' })
+        uni.showToast({ title: '已删除消息', icon: 'success' })
       } catch (e) { /* 请求层已提示 */ }
     }
   })
@@ -191,7 +191,7 @@ async function onReadAll() {
     await readAllMessages()
     messages.value.forEach((m) => { m.isRead = true })
     unreadTotal.value = 0
-    uni.showToast({ title: '已全部标记已读', icon: 'success' })
+    uni.showToast({ title: '已全部标为已读', icon: 'success' })
   } catch (e) { /* 请求层已提示 */ }
 }
 

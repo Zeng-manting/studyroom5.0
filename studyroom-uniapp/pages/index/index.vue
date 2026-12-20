@@ -14,7 +14,7 @@
     </view>
 
     <!-- 门店列表 -->
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading" class="loading">加载中…</view>
     <view v-else-if="stores.length === 0" class="empty">
       <text class="empty-icon">🏫</text>
       <text>暂无门店</text>
@@ -190,7 +190,7 @@ onShow(() => {
     if (n) {
       uni.showModal({
         title: n.important ? '【重要】' + n.title : n.title,
-        content: '有新的重要公告，点击查看详情',
+        content: '点击查看公告详情',
         confirmText: '查看',
         success: (r) => {
           if (r.confirm) uni.navigateTo({ url: `/pages/notice/detail?id=${n.id}` })

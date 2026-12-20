@@ -210,7 +210,7 @@ const openReply = (row) => {
 const onReply = async () => {
   const content = replyContent.value.trim()
   if (content.length < 10 || content.length > 200) {
-    ElMessage.warning('回复内容需 10-200 字')
+    ElMessage.warning('回复内容需 10～200 字')
     return
   }
   replying.value = true
@@ -219,7 +219,7 @@ const onReply = async () => {
     // 局部更新，避免整页刷新
     const idx = list.value.findIndex((r) => r.id === updated.id)
     if (idx >= 0) list.value[idx] = updated
-    ElMessage.success('回复成功')
+    ElMessage.success('回复已提交')
     replyVisible.value = false
   } finally {
     replying.value = false
@@ -243,7 +243,7 @@ const onToggle = async (row, hide) => {
   }
   await (hide ? hideReview(row.id) : showReview(row.id))
   row.status = hide ? 0 : 1
-  ElMessage.success(`已${action}`)
+  ElMessage.success(`评价已${action}`)
 }
 
 onMounted(load)

@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * 数据层 MySQL 8 + Redis 6，统一 JWT 无状态鉴权。</p>
  *
  * <p>{@link EnableScheduling}：FR-SY-002 后台调度
- * （支付超时取消 FR-UC-025、未签到取消 FR-UC-026、暂停超时结算 FR-UC-033）。</p>
+ * （支付超时取消 FR-UC-025、未签到取消 FR-UC-026）。</p>
  *
  * <p>{@link EnableAsync}：邮件通知（FR-UC-004/046）等异步任务走线程池，
  * SMTP 抖动不阻塞主流程。</p>

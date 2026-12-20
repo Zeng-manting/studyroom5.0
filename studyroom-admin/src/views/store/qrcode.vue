@@ -54,9 +54,9 @@
 
           <el-divider content-position="left">安全说明</el-divider>
           <div class="security muted">
-            二维码内容为 <code>SR-SIGN:{AES-256密文}:{HMAC-SHA256签名}</code>，
-            与用户端签到五重校验（FR-UC-030）同源：防伪造（AES）、防篡改（HMAC 常量时间比较）、
-            防重放（exp 有效期）。每次生成均为新随机 nonce，旧码在过期前仍有效，建议定期刷新张贴。
+            二维码内容为 <code>SR-SIGN:{加密密文}:{防伪签名}</code>，
+            与用户端签到校验同源：防伪造、防篡改、防重放（有效期）。
+            每次生成均使用新的随机串，旧码在过期前仍有效，建议定期刷新张贴。
           </div>
         </el-card>
       </el-col>

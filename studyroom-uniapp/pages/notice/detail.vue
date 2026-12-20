@@ -1,7 +1,7 @@
 <template>
   <!-- FR-UC-043 公告详情：富文本 + 附件下载；首次访问自动落已读 -->
   <view class="page">
-    <view v-if="!notice" class="loading">加载中...</view>
+    <view v-if="!notice" class="loading">加载中…</view>
     <template v-else>
       <view class="card">
         <view class="notice-title-row">
@@ -53,10 +53,10 @@ function download(a) {
       uni.openDocument({
         filePath: res.tempFilePath,
         showMenu: true,
-        fail: () => uni.showToast({ title: '该文件类型暂不支持预览', icon: 'none' })
+        fail: () => uni.showToast({ title: '该文件暂不支持预览，请下载后查看', icon: 'none' })
       })
     },
-    fail: () => uni.showToast({ title: '下载失败', icon: 'none' })
+    fail: () => uni.showToast({ title: '下载失败，请稍后重试', icon: 'none' })
   })
 }
 

@@ -1,28 +1,17 @@
 <template>
-  <!-- 使用中页 —— FR-UC-031 签到后进入 / FR-UC-033 暂停与恢复 / FR-UC-034 离场结算 -->
+  <!-- 使用中页 —— FR-UC-031 签到后进入 / FR-UC-034 离场结算 -->
   <view class="page">
     <!-- ==================== 进行中：倒计时卡片 ==================== -->
     <view v-if="usage.status === 2" class="card">
-      <!-- 暂停提示（FR-UC-033） -->
-      <view v-if="usage.paused" class="pause-banner">
-        <view class="pause-title">⏸ 暂停中 · 座位保留</view>
-        <view class="pause-desc">
-          请在 {{ fmt(usage.pauseDeadline) }} 前回座恢复，超时将自动结算并退还差额
-          <text v-if="usage.pauseRemainingMinutes !== null" class="pause-count">
-            （剩 {{ usage.pauseRemainingMinutes }} 分钟）
-          </text>
-        </view>
-      </view>
-
       <view class="status-line">
-        <view class="status-dot" :class="usage.paused ? 'paused' : 'active'" />
-        <text>{{ usage.paused ? '已暂停' : '使用中' }}</text>
+        <view class="status-dot active" />
+        <text>使用中</text>
       </view>
 
       <!-- 剩余时间倒计时 -->
       <view class="countdown">
         <text class="cd-num">{{ cdText }}</text>
-        <text class="cd-unit">{{ usage.paused ? '暂停计时不流逝' : '距离预约结束' }}</text>
+        <text class="cd-unit">距离预约结束</text>
       </view>
 
       <view class="meta-grid">
@@ -46,22 +35,11 @@
 
       <!-- 操作按钮：按状态切换（FR-UC-037 同款逻辑，此处先覆盖签到场景） -->
       <view class="btn-area">
-        <button v-if="!usage.paused" class="btn-warn" :loading="acting" @click="doPause">
-          临时离座（暂停）
-        </button>
-        <button v-else class="btn-primary" :loading="acting" @click="doResume">
-          回座恢复
-        </button>
-        <!-- FR-UC-055 进行中续时（后端 extendable：进行中且未暂停） -->
+        <!-- FR-UC-055 进行中续时（后端 extendable：进行中且时段未结束） -->
         <button v-if="usage.extendable" class="btn-extend" @click="openExtend">
           续时延时{{ usage.extendCount ? '（已续 ' + usage.extendCount + ' 次）' : '' }}
         </button>
         <button class="btn-end" :loading="acting" @click="confirmEnd">结束使用</button>
-      </view>
-
-      <view class="hint">
-        已暂停 {{ usage.pauseCount || 0 }} 次<text v-if="usage.totalPausedMinutes"> · 累计 {{ usage.totalPausedMinutes }} 分钟</text>；
-        暂停每次最长保留 30 分钟
       </view>
     </view>
 
@@ -70,20 +48,22 @@
       <view class="result-icon">✓</view>
       <view class="result-title">使用结束</view>
       <view class="settle-card">
-        <view class="info-row"><text class="label">实际使用</text><text class="strong">{{ usage.actualDurationMinutes }} 分钟</text></view>
+        <view class="info-row"><text class="label">实际时长</text><text class="strong">{{ usage.actualDurationMinutes }} 分钟</text></view>
         <view class="info-row"><text class="label">结束时间</text><text>{{ fmt(usage.actualEndTime) }}</text></view>
         <view class="info-row">
-          <text class="label">退还差额</text>
-          <text class="refund">¥ {{ (usage.refundAmount || 0).toFixed(2) }}（已退至余额）</text>
+          <text class="label">退款</text>
+          <text v-if="(usage.refundAmount || 0) > 0" class="refund">¥ {{ usage.refundAmount.toFixed(2) }}（已退至余额）</text>
+          <text v-else class="muted">未产生退款</text>
         </view>
       </view>
-      <view class="hint">座位已转"打扫中"，感谢使用，欢迎评价本次体验～</view>
+      <view class="hint">感谢使用，欢迎评价本次体验～</view>
       <button class="btn-plain" @click="goBack">返回首页</button>
     </view>
 
     <!-- 加载失败 -->
     <view v-else class="card">
-      <view class="result-title">订单不在使用中</view>
+      <view class="result-title">订单当前不在使用中</view>
+      <view class="hint">仅进行中或已完成的订单可查看使用详情</view>
       <button class="btn-plain" @click="goBack">返回</button>
     </view>
 
@@ -139,14 +119,13 @@
 
 <script>
 /**
- * 使用中页（FR-UC-031 / FR-UC-033 / FR-UC-034 / FR-UC-055）
+ * 使用中页（FR-UC-031 / FR-UC-034 / FR-UC-055）
  *
  * - 进入页面拉取 GET /order/{id}/usage，展示剩余时间倒计时（每秒本地刷新，每分钟对齐服务端）
- * - 暂停/恢复：FR-UC-033（暂停计时保留 30 分钟，超时自动结算）
  * - 结束使用：FR-UC-034（实际时长结算 + 满足善意条款退未使用金额 30%，座位转打扫中）
  * - 续时延时：FR-UC-055（按套餐单价折算，支付后顺延结束时间并续占座位）
  */
-import { getUsage, pauseOrder, resumeOrder, endOrder, extendPreview, extendOrder } from '@/api/order'
+import { getUsage, endOrder, extendPreview, extendOrder } from '@/api/order'
 
 export default {
   data() {
@@ -177,7 +156,8 @@ export default {
     }
   },
   onLoad(query) {
-    this.orderId = Number(query.orderId)
+    // 19 位雪花 ID 超出 JS 安全整数范围，必须按字符串传递，禁止 Number() 转换
+    this.orderId = query.orderId
     this.fetchUsage()
   },
   onShow() {
@@ -194,13 +174,13 @@ export default {
       this.usage = await getUsage(this.orderId)
       this.remainSeconds = (this.usage.remainingMinutes || 0) * 60
       if (this.timer) clearInterval(this.timer)
-      // 每秒本地递减；暂停中不流逝
+      // 每秒本地递减
       this.timer = setInterval(() => {
-        if (this.usage.status === 2 && !this.usage.paused && this.remainSeconds > 0) {
+        if (this.usage.status === 2 && this.remainSeconds > 0) {
           this.remainSeconds -= 1
         }
       }, 1000)
-      // 每 60 秒对齐服务端（暂停截止/状态可能被延迟任务改变）
+      // 每 60 秒对齐服务端（状态可能被到期自动结算任务改变）
       setTimeout(() => {
         const align = setInterval(async () => {
           try {
@@ -215,41 +195,18 @@ export default {
       }, 60000)
     },
 
-    /** 临时离座（FR-UC-033） */
-    async doPause() {
-      this.acting = true
-      try {
-        this.usage = await pauseOrder(this.orderId)
-        uni.showToast({ title: '已暂停，座位保留30分钟', icon: 'none' })
-      } finally {
-        this.acting = false
-      }
-    },
-
-    /** 回座恢复（FR-UC-033） */
-    async doResume() {
-      this.acting = true
-      try {
-        this.usage = await resumeOrder(this.orderId)
-        this.remainSeconds = (this.usage.remainingMinutes || 0) * 60
-        uni.showToast({ title: '已恢复使用', icon: 'success' })
-      } finally {
-        this.acting = false
-      }
-    },
-
     /** 结束使用二次确认（FR-UC-034） */
     confirmEnd() {
       uni.showModal({
         title: '结束使用',
-        content: '确定要离场结束使用吗？距原定结束 2 小时以上且剩余时长超过一半时，退还剩余未使用金额的 30%；其余情况不退款。',
+        content: '确定结束本次使用吗？提前结束且距原定结束 2 小时以上、剩余时长超过一半时，可退还未使用金额的 30%；其余情况不退款。',
         confirmText: '结束使用',
         success: async (res) => {
           if (!res.confirm) return
           this.acting = true
           try {
             this.usage = await endOrder(this.orderId)
-            uni.showToast({ title: '已结算', icon: 'success' })
+            uni.showToast({ title: '已结束使用', icon: 'success' })
           } finally {
             this.acting = false
           }
@@ -315,7 +272,13 @@ export default {
     },
 
     goBack() {
-      uni.switchTab ? uni.switchTab({ url: '/pages/index/index' }) : uni.navigateTo({ url: '/pages/index/index' })
+      // 本项目未启用 tabBar，uni.switchTab 必然失败且无提示，需用 navigateBack / reLaunch 兜底
+      const pages = getCurrentPages()
+      if (pages.length > 1) {
+        uni.navigateBack({ delta: 1 })
+      } else {
+        uni.reLaunch({ url: '/pages/index/index' })
+      }
     }
   }
 }
@@ -332,26 +295,6 @@ export default {
   border-radius: 24rpx;
   padding: 40rpx 36rpx;
 }
-
-/* ---------- 暂停横幅 ---------- */
-.pause-banner {
-  background: #fff7e8;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 30rpx;
-}
-.pause-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #ff976a;
-  margin-bottom: 8rpx;
-}
-.pause-desc {
-  font-size: 24rpx;
-  color: #b8814f;
-  line-height: 1.6;
-}
-.pause-count { font-weight: 600; }
 
 /* ---------- 状态与倒计时 ---------- */
 .status-line {
@@ -370,7 +313,6 @@ export default {
   background: #00b578;
   box-shadow: 0 0 12rpx rgba(0, 181, 120, 0.5);
 }
-.status-dot.paused { background: #ff976a; }
 
 .countdown {
   text-align: center;
@@ -422,12 +364,6 @@ export default {
 .btn-primary {
   background: #4a7cf7;
   color: #fff;
-  font-size: 30rpx;
-  border-radius: 44rpx;
-}
-.btn-warn {
-  background: #fff7e8;
-  color: #ff976a;
   font-size: 30rpx;
   border-radius: 44rpx;
 }
@@ -600,4 +536,5 @@ export default {
 .label { color: #86909c; }
 .strong { font-weight: 600; }
 .refund { color: #e54d42; font-weight: 600; }
+.muted { color: #86909c; }
 </style>

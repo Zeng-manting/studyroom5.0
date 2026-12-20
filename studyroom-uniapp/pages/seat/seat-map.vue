@@ -18,7 +18,7 @@
         <view class="lg"><view class="dot busy" />占用</view>
         <view class="lg"><view class="dot using" />使用中</view>
         <view class="lg"><view class="dot maintain" />维护</view>
-        <view class="lg"><view class="dot clean" />打扫</view>
+        <view class="lg"><view class="dot clean" />打扫中</view>
         <view class="lg"><view class="dot locked" />锁定</view>
       </view>
     </view>
@@ -43,7 +43,7 @@
           <text class="seat-no">{{ seat.seatNo }}</text>
         </view>
       </view>
-      <view v-else class="loading">座位图加载中...</view>
+      <view v-else class="loading">座位图加载中…</view>
       <view v-if="seatMap && seatMap.seats.length === 0" class="loading">该门店暂未布置座位</view>
     </view>
 
@@ -54,7 +54,7 @@
           <text class="footer-seat">{{ selectedSeat.seatNo }}</text>
           <text class="footer-type">{{ seatTypeName(selectedSeat.seatTypeId) }}</text>
         </template>
-        <text v-else class="footer-hint">点击绿色座位进行选择</text>
+        <text v-else class="footer-hint">点击空闲座位进行选择</text>
       </view>
       <button
         class="footer-btn"

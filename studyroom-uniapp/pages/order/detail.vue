@@ -1,7 +1,7 @@
 <template>
   <!-- FR-UC-038 订单详情：信息 + 费用 + 状态时间轴 -->
   <view class="page">
-    <view v-if="!order" class="loading">加载中...</view>
+    <view v-if="!order" class="loading">加载中…</view>
     <template v-else>
       <!-- 状态卡片 -->
       <view class="card status-card">
@@ -9,7 +9,7 @@
         <view v-if="order.status === 0 && order.payDeadline" class="status-sub cd-red">
           支付剩余 {{ fromNow(order.payDeadline) }}
         </view>
-        <view v-if="order.noShow" class="no-show-tip">该订单因超时未签到已爽约取消</view>
+        <view v-if="order.noShow" class="no-show-tip">该订单因超时未签到已自动取消，并计 1 次爽约</view>
 
         <!-- 待支付：去支付 -->
         <button v-if="order.status === 0" class="primary-btn" @click="onPay">去支付 ¥{{ order.payAmount }}</button>
@@ -71,7 +71,7 @@
 <script setup>
 /**
  * 订单详情页 —— FR-UC-038（模块7）
- * 时间轴节点：create/pay/sign/pause/end/cancel/refund，后端 buildTimeline 正序生成
+ * 时间轴节点：create/pay/sign/end/cancel/refund，后端 buildTimeline 正序生成
  */
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
@@ -96,7 +96,7 @@ async function load() {
 /** 待支付订单支付（FR-UC-023：默认余额，余额不足提示去充值） */
 function onPay() {
   uni.showActionSheet({
-    itemList: ['余额支付', '模拟微信支付'],
+    itemList: ['余额支付', '微信支付（模拟）'],
     success: async (res) => {
       try {
         await payOrder(orderId, res.tapIndex + 1)

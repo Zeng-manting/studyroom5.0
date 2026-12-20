@@ -220,7 +220,7 @@ async function onHandleSubmit() {
   try {
     if (handleMode.value === 'approve') {
       await approveAppeal(current.value.appealId, remark || null)
-      ElMessage.success('已标记签到成功')
+      ElMessage.success('已标记为签到成功')
     } else {
       await rejectAppeal(current.value.appealId, remark)
       ElMessage.success('已驳回该申诉')

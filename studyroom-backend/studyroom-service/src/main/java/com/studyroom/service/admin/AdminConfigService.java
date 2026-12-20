@@ -20,7 +20,7 @@ import java.util.Map;
  * <h3>FR 映射</h3>
  * <ul>
  *   <li>FR-AD-026 退款规则配置：免费取消时限 / 各时段退款比例（refund 分组）</li>
- *   <li>顺带覆盖 order/sign/pause/credit 等其他配置组的读写</li>
+ *   <li>顺带覆盖 order/sign/credit 等其他配置组的读写</li>
  * </ul>
  *
  * <h3>重要说明</h3>

@@ -264,11 +264,11 @@ const onToggle = async (row, disable) => {
   }
   try {
     await (disable ? disableUser(row.id) : enableUser(row.id))
-    ElMessage.success(`${action}成功`)
+    ElMessage.success(`已${action}该用户`)
     load()
   } catch (e) {
     // 后端校验失败（如存在进行中订单）展示具体原因
-    ElMessage.error(e?.message || `${action}失败`)
+    ElMessage.error(e?.message || `${action}失败，请稍后重试`)
   }
 }
 
@@ -296,7 +296,7 @@ const onRemoveLimit = async () => {
     ElMessage.success('已解除信用限制')
     await refreshDetail()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
+    ElMessage.error(e?.message || '操作失败，请稍后重试')
   }
 }
 
@@ -317,7 +317,7 @@ const onRestoreCredit = async () => {
     ElMessage.success('信用已恢复')
     await refreshDetail()
   } catch (e) {
-    ElMessage.error(e?.message || '操作失败')
+    ElMessage.error(e?.message || '操作失败，请稍后重试')
   }
 }
 

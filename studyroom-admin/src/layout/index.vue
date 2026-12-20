@@ -132,7 +132,7 @@ const authStore = useAuthStore()
 async function onCommand(cmd) {
   if (cmd !== 'logout') return
   try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+    await ElMessageBox.confirm('确定要退出登录吗？', '退出登录', {
       confirmButtonText: '退出',
       cancelButtonText: '取消',
       type: 'warning'

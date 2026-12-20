@@ -48,7 +48,7 @@ public class AdminConfigController {
     @GetMapping("/list")
     @ApiOperation("按分组读取配置（group 空 = 全部分组）")
     public Result<Map<String, java.util.List<SystemConfig>>> list(
-            @ApiParam("分组：refund/order/sign/pause/credit/limiter/jwt（空=全部）")
+            @ApiParam("分组：refund/order/sign/credit/limiter/jwt（空=全部）")
             @RequestParam(required = false) String group) {
         return Result.ok(adminConfigService.listByGroup(group));
     }

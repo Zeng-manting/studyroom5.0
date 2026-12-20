@@ -83,7 +83,7 @@ onMounted(() => {
 /** 选中微信头像（临时文件），立即上传换取 URL */
 async function onChooseAvatar(e) {
   const tempPath = e.detail.avatarUrl
-  uni.showLoading({ title: '上传中' })
+  uni.showLoading({ title: '上传中…' })
   try {
     // FR-CC-003 当前替代方案：本地存储，接口不变，后续可切 COS
     const url = await request.upload(tempPath, 'avatar')
@@ -101,7 +101,7 @@ function onChooseAvatarH5() {
     sizeType: ['compressed'],
     success: async (res) => {
       const tempPath = res.tempFilePaths[0]
-      uni.showLoading({ title: '上传中' })
+      uni.showLoading({ title: '上传中…' })
       try {
         form.avatar = await request.upload(tempPath, 'avatar')
       } finally {
@@ -134,7 +134,7 @@ async function onSave() {
       gender: form.gender
     })
     userStore.setUser(user)
-    uni.showToast({ title: '保存成功', icon: 'success' })
+    uni.showToast({ title: '资料已保存', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 600)
   } catch (e) {
     /* 错误提示由请求层统一处理 */

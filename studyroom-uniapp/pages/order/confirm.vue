@@ -57,7 +57,7 @@
           <text class="row-value highlight">-¥{{ preview.discountAmount }}</text>
         </view>
         <view v-if="Number(preview.couponAmount) > 0" class="row">
-          <text class="row-label">券抵扣</text>
+          <text class="row-label">优惠券</text>
           <text class="row-value highlight">-¥{{ preview.couponAmount }}</text>
         </view>
         <view class="row total-row">
@@ -91,7 +91,7 @@
           </view>
           <view class="pay-info">
             <text class="pay-name">微信支付</text>
-            <text class="pay-sub">模拟支付（联调环境）</text>
+            <text class="pay-sub">模拟支付，确认后立即到账</text>
           </view>
           <view class="radio" :class="{ on: payType === 2 }">
             <view v-if="payType === 2" class="radio-inner"></view>
@@ -106,12 +106,12 @@
         <view class="refund-line">· 开始前 15～60 分钟取消：退款 90%</view>
         <view class="refund-line">· 开始前 15 分钟内取消：退款 70%</view>
         <view class="refund-line">· 开始后 30 分钟未签到视为爽约：不退款、优惠券作废并扣信用分</view>
-        <view class="refund-line">· 已签到后提前结束：距结束 2 小时以上且剩余超半，退未使用金额的 30%；其余不退</view>
-        <view class="refund-line">· 取消退款退回账户余额，优惠券自动释放</view>
+        <view class="refund-line">· 已签到后提前结束：距原定结束 2 小时以上且剩余超半，可退未使用金额的 30%；其余情况不退款</view>
+        <view class="refund-line">· 退款将退回账户余额，优惠券自动释放</view>
       </view>
     </view>
 
-    <view v-else class="loading">订单确认信息加载中...</view>
+    <view v-else class="loading">订单信息加载中…</view>
 
     <!-- 底部支付按钮 -->
     <view class="footer-bar">
@@ -234,7 +234,7 @@ async function submitPay() {
       // 支付失败留在当前页，订单进入待支付（15 分钟内可重新支付，FR-UC-025）
       uni.showModal({
         title: '支付未完成',
-        content: '订单已保留 15 分钟，请尽快完成支付，超时将自动取消',
+        content: '订单已保留 15 分钟，请尽快完成支付，超时将自动取消。',
         showCancel: false
       })
     }

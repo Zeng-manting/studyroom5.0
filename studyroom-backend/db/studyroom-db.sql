@@ -805,8 +805,6 @@ INSERT INTO `system_config` (`id`, `config_key`, `config_value`, `config_group`,
 -- 签到 FR-UC-030
 (6,  'sign.window_minutes',         '15',   'sign',    '签到时间窗口±分钟'),
 (7,  'sign.gps_max_meters',         '100',  'sign',    '签到GPS距离上限（米）'),
--- 暂停 FR-UC-033
-(8,  'pause.max_minutes',           '30',   'pause',   '暂停保留座位最长（分钟）'),
 -- 信用 FR-UC-054
 (9,  'credit.no_show_limit',        '3',    'credit',  '30天内爽约次数上限'),
 (10, 'credit.limit_days',           '7',    'credit',  '触发限制预约天数'),

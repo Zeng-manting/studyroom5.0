@@ -271,7 +271,7 @@ async function submitSave() {
       payload.validEnd = null
     }
     await saveCoupon(payload)
-    ElMessage.success('保存成功')
+    ElMessage.success('优惠券已保存')
     saveVisible.value = false
     load()
   } finally {
@@ -284,10 +284,10 @@ async function toggle(row) {
   const online = row.status !== 1
   await ElMessageBox.confirm(
     `确定将「${row.name}」${online ? '上架' : '下架'}吗？${online ? '' : '下架后用户端不可再领取，已领取的继续可用。'}`,
-    '提示', { type: 'warning' }
+    `${online ? '上架' : '下架'}优惠券`, { type: 'warning' }
   )
   await toggleCouponStatus(row.id, online)
-  ElMessage.success(online ? '已上架' : '已下架')
+  ElMessage.success(online ? '优惠券已上架' : '优惠券已下架')
   load()
 }
 
@@ -305,7 +305,7 @@ async function submitGrant() {
   granting.value = true
   try {
     const granted = await grantCoupon({ couponId: grantTarget.value.id, userIds: ids })
-    ElMessage.success(`发放完成：成功 ${granted} 人（超限/无效用户已跳过）`)
+    ElMessage.success(`已发放 ${granted} 人，超出限额或无效的用户已跳过`)
     grantVisible.value = false
     load()
   } finally {

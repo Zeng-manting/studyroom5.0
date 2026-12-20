@@ -19,7 +19,7 @@
         <el-card shadow="never" v-loading="loading">
           <template #header>
             <div class="rule-header">
-              <span>时段黑名单规则（FR-AD-005）</span>
+              <span>时段黑名单规则</span>
               <el-radio-group v-model="ruleFilter" size="small">
                 <el-radio-button label="all">全部</el-radio-button>
                 <el-radio-button label="active">生效中</el-radio-button>
@@ -333,10 +333,10 @@ async function onSave() {
     }
     if (form.id) {
       await updateBlacklistRule(form.id, payload)
-      ElMessage.success('规则已更新')
+      ElMessage.success('黑名单规则已更新')
     } else {
       await addBlacklistRule(storeId.value, payload)
-      ElMessage.success('规则已创建')
+      ElMessage.success('黑名单规则已创建')
     }
     editVisible.value = false
     loadAll()
@@ -352,7 +352,7 @@ async function onDelete(row) {
     return
   }
   await deleteBlacklistRule(row.id)
-  ElMessage.success('已删除')
+  ElMessage.success('黑名单规则已删除')
   loadAll()
 }
 

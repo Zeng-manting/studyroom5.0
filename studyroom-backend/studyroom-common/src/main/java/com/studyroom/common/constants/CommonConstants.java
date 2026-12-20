@@ -10,7 +10,6 @@ import java.math.BigDecimal;
  * studyroom:seat:lock:{seatId}:{date}:{slot}   座位时段锁（FR-UC-018）
  * studyroom:order:pay:{orderId}                支付超时延迟队列（FR-UC-025）
  * studyroom:order:checkin:{orderId}            未签到超时（FR-UC-026）
- * studyroom:pause:{orderId}                    暂停计时器（FR-UC-033）
  * studyroom:token:checkin:{code}               签到二维码（FR-UC-030）
  * studyroom:idempotent:{key}                   接口幂等 Token
  * studyroom:limiter:{key}                      RRateLimiter 限流器（FR-SY-001）
@@ -44,9 +43,6 @@ public final class CommonConstants {
 
     /** 未签到超时前缀（FR-UC-026 开始后 30 分钟未签到取消） */
     public static final String ORDER_CHECKIN_TIMEOUT_KEY = REDIS_PREFIX + "order:checkin:";
-
-    /** 暂停计时器前缀（FR-UC-033 中途离座 30 分钟保留） */
-    public static final String SEAT_PAUSE_KEY = REDIS_PREFIX + "pause:";
 
     /** 签到二维码前缀（FR-UC-030 五重校验） */
     public static final String CHECKIN_CODE_KEY = REDIS_PREFIX + "token:checkin:";
@@ -110,7 +106,7 @@ public final class CommonConstants {
     /** 提前离场善意退款：退还「未使用金额」的比例（FR-UC-034） */
     public static final BigDecimal EARLY_LEAVE_REFUND_RATE = new BigDecimal("0.30");
 
-    /* ==================== 签到与暂停业务常量（FR-UC-029~034） ==================== */
+    /* ==================== 签到业务常量（FR-UC-029~032） ==================== */
 
     /** 签到时间窗口：可提前签到分钟数（FR-UC-030 ④，开始前 15 分钟起可签到） */
     public static final int SIGN_EARLY_MINUTES = 15;
@@ -122,9 +118,6 @@ public final class CommonConstants {
 
     /** 签到 GPS 校验最大距离：米（FR-UC-030 ⑤） */
     public static final int SIGN_GPS_MAX_DISTANCE = 100;
-
-    /** 中途离座座位保留时长：分钟（FR-UC-033，超时自动结算） */
-    public static final int PAUSE_KEEP_MINUTES = 30;
 
     /* ==================== 信用与续时业务常量（FR-UC-053~055，模块8） ==================== */
 

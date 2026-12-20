@@ -170,11 +170,12 @@ public class OrderServiceImpl implements OrderService {
         Package pkg = loadPackage(dto.getPackageId());
         LocalDateTime endTime = resolveEndTime(pkg, startTime, customEndTime);
 
-        // FR-UC-020 黑名单校验（后端兜底，前端已置灰）
-        if (storeService.isBlocked(dto.getStoreId(), startTime.toLocalDate(),
-                startTime.toLocalTime(), endTime.toLocalTime())) {
+        // FR-UC-020 黑名单校验（后端兜底，前端已置灰）：按自然日拆分，兼容日/周/月卡跨天
+        if (storeService.isPeriodBlocked(dto.getStoreId(), startTime, endTime)) {
             throw new BusinessException(ResultCode.BUSINESS_ERROR, "所选时段门店闭店休息，请更换时段");
         }
+        // 营业时间校验（后端兜底，防止绕过前端直接下单）
+        storeService.validateBusinessHours(dto.getStoreId(), startTime, endTime);
 
         // ---------- FR-UC-018 Redisson 分布式锁：秒级持锁保护"校验+创建" ----------
         String lockKey = CommonConstants.SEAT_LOCK_KEY + dto.getSeatId();
@@ -239,7 +240,6 @@ public class OrderServiceImpl implements OrderService {
         order.setIsNoShow(0);
         order.setAppealStatus(0);
         order.setExtendCount(0);
-        order.setPauseCount(0);
         order.setRemark(dto.getRemark());
         order.setIdempotentKey(idempotentKey);
         orderMapper.insert(order);
@@ -446,14 +446,6 @@ public class OrderServiceImpl implements OrderService {
             String gpsDesc = order.getSignGpsDistance() != null
                     ? "GPS 距门店 " + order.getSignGpsDistance() + " 米" : "";
             timeline.add(node("sign", "扫码签到", gpsDesc, order.getSignTime(), true));
-        }
-        if (order.getPauseCount() != null && order.getPauseCount() > 0) {
-            String pauseDesc = order.getPauseStartTime() != null
-                    ? "当前暂停中（第 " + order.getPauseCount() + " 次）"
-                    : "累计暂停 " + order.getPauseCount() + " 次";
-            timeline.add(node("pause", "临时离座", pauseDesc,
-                    order.getPauseStartTime() != null ? order.getPauseStartTime() : order.getPayTime(),
-                    order.getPauseStartTime() == null));
         }
         if (order.getActualEndTime() != null) {
             timeline.add(node("end", "使用结束",

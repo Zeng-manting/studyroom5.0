@@ -46,7 +46,7 @@
       </view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading" class="loading">加载中…</view>
     <view v-else-if="finished && orders.length > 0" class="loading">没有更多了</view>
   </view>
 </template>
@@ -115,7 +115,7 @@ function countdownClass(o) {
 
 /* ---------- FR-UC-037 操作按钮 ---------- */
 const ACTION_LABELS = {
-  pay: '去支付', cancel: '取消订单', sign: '扫码签到', pause: '暂停', resume: '回座', end: '结束使用',
+  pay: '去支付', cancel: '取消订单', sign: '扫码签到', end: '结束使用',
   review: '评价', appeal: '申诉'
 }
 const actionLabel = (a) => ACTION_LABELS[a] || a
@@ -131,8 +131,6 @@ function onAction(action, o) {
     case 'sign':
       uni.navigateTo({ url: '/pages/sign/checkin' })
       break
-    case 'pause':
-    case 'resume':
     case 'end':
       uni.navigateTo({ url: `/pages/order/usage?orderId=${o.orderId}` })
       break
@@ -158,7 +156,7 @@ function confirmCancel(o) {
       if (!res.confirm) return
       try {
         await cancelOrder(o.orderId)
-        uni.showToast({ title: '已取消', icon: 'success' })
+        uni.showToast({ title: '已取消订单', icon: 'success' })
         refresh()
       } catch (e) { /* 请求层已提示 */ }
     }

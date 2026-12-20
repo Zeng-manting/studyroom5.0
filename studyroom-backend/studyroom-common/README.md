@@ -89,7 +89,6 @@ public Result<UserVO> me(@CurrentUser LoginUser user) {
 | `studyroom:seat:lock:` | 座位时段分布式锁 | 模块5 |
 | `studyroom:order:pay:` | 支付超时延迟队列 | 模块5 |
 | `studyroom:order:checkin:` | 未签到超时 | 模块6 |
-| `studyroom:pause:` | 中途暂停计时 | 模块6 |
 | `studyroom:token:checkin:` | 签到二维码 | 模块6 |
 | `studyroom:idempotent:` | 接口幂等 token | 系统级 |
 | `studyroom:limiter:` | RRateLimiter 限流器 | 系统级 |

@@ -68,7 +68,7 @@ public class OrderListVO implements Serializable {
     @ApiModelProperty("是否已评价（status=3 时评价按钮依据，FR-UC-037/039）")
     private Boolean reviewed;
 
-    @ApiModelProperty("可执行操作按钮码：pay/cancel/sign/pause/resume/end/review/appeal（FR-UC-037）")
+    @ApiModelProperty("可执行操作按钮码：pay/cancel/sign/end/review/appeal（FR-UC-037）")
     private List<String> actions;
 
     @ApiModelProperty("创建时间")

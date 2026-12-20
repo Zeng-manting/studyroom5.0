@@ -175,7 +175,7 @@ async function handleExport() {
     a.click()
     URL.revokeObjectURL(url)
   } catch (e) {
-    ElMessage.error('导出失败')
+    ElMessage.error('导出失败，请稍后重试')
   } finally {
     exporting.value = false
   }

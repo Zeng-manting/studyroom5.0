@@ -18,7 +18,7 @@
             <groupId>com.studyroom</groupId>
             <artifactId>studyroom-mapper</artifactId>
         </dependency>
-        <!-- Redis：缓存、座位锁定、签到码、暂停计时器 -->
+        <!-- Redis：缓存、座位锁定、签到码、延迟队列 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>

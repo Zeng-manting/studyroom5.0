@@ -19,11 +19,14 @@ import org.springframework.util.StringUtils;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -114,6 +117,77 @@ public class StoreServiceImpl implements StoreService {
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean isPeriodBlocked(Long storeId, LocalDateTime start, LocalDateTime end) {
+        if (start == null || end == null || !start.isBefore(end)) {
+            return false;
+        }
+        LocalDate lastDate = end.toLocalDate();
+        // 结束时刻为 00:00 时属于前一日时段的边界，不再计入次日规则
+        if (end.toLocalTime().equals(LocalTime.MIDNIGHT) && lastDate.isAfter(start.toLocalDate())) {
+            lastDate = lastDate.minusDays(1);
+        }
+        for (LocalDate date = start.toLocalDate(); !date.isAfter(lastDate); date = date.plusDays(1)) {
+            LocalDateTime dayStart = date.atStartOfDay();
+            LocalDateTime dayEnd = date.plusDays(1).atStartOfDay();
+            LocalDateTime segStart = start.isAfter(dayStart) ? start : dayStart;
+            LocalDateTime segEnd = end.isBefore(dayEnd) ? end : dayEnd;
+            if (!segStart.isBefore(segEnd)) {
+                continue;
+            }
+            if (isBlocked(storeId, date, segStart.toLocalTime(), segEnd.toLocalTime())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void validateBusinessHours(Long storeId, LocalDateTime start, LocalDateTime end) {
+        Store store = storeMapper.selectById(storeId);
+        if (store == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND, "门店不存在");
+        }
+        LocalTime[] range = parseBusinessHours(store.getBusinessHours());
+        if (range == null) {
+            // 未配置营业时间（如 24 小时门店）不限制
+            return;
+        }
+        LocalTime open = range[0];
+        LocalTime close = range[1];
+        LocalTime startTime = start.toLocalTime();
+        LocalTime endTime = end.toLocalTime();
+        boolean startInRange = !startTime.isBefore(open) && !startTime.isAfter(close);
+        boolean sameDay = start.toLocalDate().equals(end.toLocalDate());
+        boolean endInRange = sameDay
+                ? !endTime.isAfter(close) && !endTime.isBefore(open)
+                : !endTime.isBefore(open) && !endTime.isAfter(close);
+        if (!startInRange || !endInRange) {
+            throw new BusinessException(ResultCode.BUSINESS_ERROR,
+                    "所选时段超出门店营业时间（" + store.getBusinessHours() + "），请重新选择");
+        }
+    }
+
+    /** 解析「08:00-23:00」形式的营业时间；无法解析时返回 null 表示不限制 */
+    private LocalTime[] parseBusinessHours(String businessHours) {
+        if (!StringUtils.hasText(businessHours)) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("(\\d{1,2}):(\\d{2})\\s*[-~—至]\\s*(\\d{1,2}):(\\d{2})")
+                .matcher(businessHours);
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            LocalTime open = LocalTime.of(Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
+            LocalTime close = LocalTime.of(Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(4)));
+            return new LocalTime[]{open, close};
+        } catch (Exception e) {
+            log.warn("[StoreService] 营业时间解析失败，跳过校验: {}", businessHours);
+            return null;
+        }
     }
 
     /**

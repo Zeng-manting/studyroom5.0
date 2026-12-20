@@ -152,7 +152,7 @@ public class OrderQueryServiceImpl implements OrderQueryService {
 
     /**
      * FR-UC-037 按状态动态生成操作按钮：
-     * 待支付→支付/取消；已预约→签到/取消；进行中→暂停/恢复/结束；已完成→评价(未评)/再次预约；爽约→申诉
+     * 待支付→支付/取消；已预约→签到/取消；进行中→结束；已完成→评价(未评)/再次预约；爽约→申诉
      */
     private List<String> buildActions(Orders o, boolean reviewed) {
         List<String> actions = new ArrayList<>();
@@ -175,7 +175,6 @@ public class OrderQueryServiceImpl implements OrderQueryService {
                 }
                 break;
             case Orders.STATUS_IN_USE:
-                actions.add(o.getPauseStartTime() != null ? "resume" : "pause");
                 actions.add("end");
                 break;
             case Orders.STATUS_FINISHED:

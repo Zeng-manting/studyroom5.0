@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
  * <ul>
  *   <li>FR-UC-025 支付超时：15 分钟未支付自动取消 + 释放优惠券绑定</li>
  *   <li>FR-UC-026 未签到取消：开始后 30 分钟未签到自动取消 + 标记爽约 + 不退款 + 券作废</li>
- *   <li>FR-UC-033 暂停超时：暂停 30 分钟未回座自动结算（委托 {@link OrderUsageService}）</li>
  * </ul>
  * <p>所有状态流转均使用 CAS（WHERE status = 期望值），天然幂等：
  * 任务重复投递 / 与用户操作并发时不会重复处理。</p>
@@ -30,7 +29,6 @@ public class OrderTimeoutTask {
 
     private final OrderMapper orderMapper;
     private final CouponService couponService;
-    private final OrderUsageService orderUsageService;
     private final MessageService messageService;
     private final CreditService creditService;
 
@@ -116,14 +114,5 @@ public class OrderTimeoutTask {
                         + "按爽约规则本单不退款，已扣除信用分。", orderId);
         log.info("[OrderTimeoutTask] FR-UC-026 未签到自动取消（爽约不退款）: orderNo={}",
                 order.getOrderNo());
-    }
-
-    /**
-     * 暂停超时自动结算（FR-UC-033 + FR-SY-002）
-     * <p>暂停 30 分钟未回座 → 以暂停开始时刻结算订单（实际时长扣除暂停），
-     * 结算细节（退差额/座位转打扫中）由 {@link OrderUsageService#settlePauseTimeout} 完成。</p>
-     */
-    public void handlePauseTimeout(Long orderId, Long pauseId) {
-        orderUsageService.settlePauseTimeout(orderId, pauseId);
     }
 }

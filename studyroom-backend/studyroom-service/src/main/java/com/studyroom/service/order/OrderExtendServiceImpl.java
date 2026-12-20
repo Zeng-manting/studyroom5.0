@@ -15,6 +15,7 @@ import com.studyroom.mapper.order.OrderExtensionMapper;
 import com.studyroom.mapper.order.OrderMapper;
 import com.studyroom.mapper.pkg.PackageMapper;
 import com.studyroom.service.message.MessageService;
+import com.studyroom.service.store.StoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,10 +32,10 @@ import java.time.format.DateTimeFormatter;
  *
  * <p>计费口径：按订单当前套餐单价折算 —— 套餐售价 ÷ 套餐总小时 = 元/小时，再乘续时小时数；
  * 日/周/月卡按 24/168/720 小时折算。续时费用支付后即时顺延 end_time 并续占座位；
- * 续时部分费用不参与提前离场按比例退差（FR-UC-034 结算仍按原订单实付口径）。</p>
+ * 续时费用并入订单实付金额（pay_amount），退款上限与财务营收口径均包含续时金额。</p>
  *
  * <p>并发控制：Redisson 锁 order:extend:lock:{orderId}（5s）保护"校验+支付+顺延"临界区，
- * 防止并发续时、与离场/暂停超时结算竞争；订单顺延 SQL 附带 status=2 AND end_time=旧值
+ * 防止并发续时、与离场结算竞争；订单顺延 SQL 附带 status=2 AND end_time=旧值
  * 双重 CAS 兜底，锁内事务提交后才释放锁。</p>
  *
  * @author studyroom
@@ -52,6 +53,7 @@ public class OrderExtendServiceImpl implements OrderExtendService {
     private final WalletService walletService;
     private final OrderUsageService orderUsageService;
     private final MessageService messageService;
+    private final StoreService storeService;
     private final RedissonUtils redissonUtils;
     private final TransactionTemplate transactionTemplate;
 
@@ -70,6 +72,8 @@ public class OrderExtendServiceImpl implements OrderExtendService {
 
         // FR-UC-055 续占座位：顺延时段不可与该座位新订单冲突
         checkExtendConflict(order, newEnd);
+        // 顺延时段需在营业时间内且不命中闭店黑名单（后端兜底）
+        validateExtendPeriod(order, newEnd);
 
         OrderExtendPreviewVO vo = new OrderExtendPreviewVO();
         vo.setOrderId(orderId);
@@ -112,6 +116,8 @@ public class OrderExtendServiceImpl implements OrderExtendService {
 
             // 续占座位冲突校验（FR-UC-055）
             checkExtendConflict(order, newEnd);
+            // 顺延时段需在营业时间内且不命中闭店黑名单（后端兜底）
+            validateExtendPeriod(order, newEnd);
 
             // 事务：支付 → 续时流水 → 订单 end_time 顺延（CAS 双保险）
             transactionTemplate.executeWithoutResult(txStatus -> doExtend(order, payType, hours, amount, oldEnd, newEnd));
@@ -170,7 +176,7 @@ public class OrderExtendServiceImpl implements OrderExtendService {
     /* ==================== 私有辅助 ==================== */
 
     /**
-     * 续时前置校验：归属 + 进行中 + 未暂停（FR-UC-055）
+     * 续时前置校验：归属 + 进行中（FR-UC-055）
      */
     private Orders requireExtendable(Long userId, Long orderId) {
         Orders order = orderMapper.selectById(orderId);
@@ -179,9 +185,6 @@ public class OrderExtendServiceImpl implements OrderExtendService {
         }
         if (order.getStatus() != Orders.STATUS_IN_USE) {
             throw new BusinessException("仅使用中的订单可续时");
-        }
-        if (order.getPauseStartTime() != null) {
-            throw new BusinessException("订单暂停中，请先恢复使用再续时");
         }
         return order;
     }
@@ -197,6 +200,20 @@ public class OrderExtendServiceImpl implements OrderExtendService {
         }
         if (orderMapper.countUserOverlap(order.getUserId(), order.getEndTime(), newEnd) > 0) {
             throw new BusinessException("顺延时段您已有其他预约，无法续时");
+        }
+    }
+
+    /**
+     * 顺延时段校验（营业时间 + 闭店黑名单）：仅校验新增的 [原结束, 新结束) 时段，
+     * 原时段下单时已通过校验，避免历史数据导致无法续时。
+     */
+    private void validateExtendPeriod(Orders order, LocalDateTime newEnd) {
+        if (!order.getEndTime().isBefore(newEnd)) {
+            return;
+        }
+        storeService.validateBusinessHours(order.getStoreId(), order.getEndTime(), newEnd);
+        if (storeService.isPeriodBlocked(order.getStoreId(), order.getEndTime(), newEnd)) {
+            throw new BusinessException("顺延时段门店闭店休息，无法续时");
         }
     }
 

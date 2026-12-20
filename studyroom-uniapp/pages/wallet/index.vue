@@ -26,7 +26,7 @@
           {{ l.amount > 0 ? '+' : '' }}{{ l.amount }}
         </view>
       </view>
-      <view v-if="loading" class="loading">加载中...</view>
+      <view v-if="loading" class="loading">加载中…</view>
       <view v-else-if="finished && logs.length > 0" class="loading">没有更多了</view>
     </view>
 
@@ -40,10 +40,10 @@
         </view>
         <view class="custom-row">
           <text>自定义</text>
-          <input v-model="amount" type="digit" class="amount-input" placeholder="1~2000" />
+          <input v-model="amount" type="digit" class="amount-input" placeholder="1～2000" />
           <text>元</text>
         </view>
-        <view class="pay-tip">模拟微信支付，确认后立即到账</view>
+        <view class="pay-tip">模拟支付，确认后立即到账</view>
         <button class="confirm-btn" :loading="paying" :disabled="paying" @click="onRecharge">确认充值</button>
       </view>
     </view>
@@ -106,7 +106,7 @@ async function loadLogs(reset = false) {
 async function onRecharge() {
   const val = Number(amount.value)
   if (!val || val < 1 || val > 2000) {
-    uni.showToast({ title: '充值金额需在 1~2000 元之间', icon: 'none' })
+    uni.showToast({ title: '充值金额需在 1～2000 元之间', icon: 'none' })
     return
   }
   paying.value = true

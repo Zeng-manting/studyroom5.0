@@ -86,8 +86,7 @@ public class OrderDelayQueueConsumer {
     }
 
     /**
-     * 任务分发：PAY:{orderId} → 支付超时（FR-UC-025）；NOSHOW:{orderId} → 未签到取消（FR-UC-026）；
-     * PAUSE:{orderId}:{pauseId} → 暂停超时自动结算（FR-UC-033）
+     * 任务分发：PAY:{orderId} → 支付超时（FR-UC-025）；NOSHOW:{orderId} → 未签到取消（FR-UC-026）
      */
     private void handle(String task) {
         log.info("[OrderDelayQueueConsumer] 收到延迟任务: {}", task);
@@ -98,9 +97,6 @@ public class OrderDelayQueueConsumer {
                 orderTimeoutTask.handlePayTimeout(Long.valueOf(parts[1]));
             } else if (OrderDelayQueue.TASK_NO_SHOW.equals(type)) {
                 orderTimeoutTask.handleNoShowCancel(Long.valueOf(parts[1]));
-            } else if (OrderDelayQueue.TASK_PAUSE_TIMEOUT.equals(type)) {
-                // PAUSE:{orderId}:{pauseId}，三元结构
-                orderTimeoutTask.handlePauseTimeout(Long.valueOf(parts[1]), Long.valueOf(parts[2]));
             } else {
                 log.warn("[OrderDelayQueueConsumer] 未知任务类型: {}", task);
             }

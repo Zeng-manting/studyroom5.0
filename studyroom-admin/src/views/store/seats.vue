@@ -317,7 +317,7 @@ async function onSave() {
   // 前置校验：编号非空 + 不重复
   const nos = seats.value.map(s => (s.seatNo || '').trim())
   if (nos.some(n => !n)) {
-    ElMessage.warning('存在未填写编号的座位')
+    ElMessage.warning('存在未填写编号的座位，请检查')
     return
   }
   if (new Set(nos).size !== nos.length) {
@@ -350,7 +350,7 @@ async function onSave() {
 
 async function changeStatus(seat, target) {
   await changeSeatStatus(seat.id, target)
-  ElMessage.success(target === 0 ? `座位 ${seat.seatNo} 已恢复空闲` : '状态已更新')
+  ElMessage.success(target === 0 ? `座位 ${seat.seatNo} 已恢复空闲` : '座位状态已更新')
   loadAll()
 }
 

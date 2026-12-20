@@ -54,7 +54,6 @@ const groupTitles = {
   refund: '退款规则',
   order: '订单超时',
   sign: '签到窗口',
-  pause: '暂停上限',
   credit: '信用阈值',
   limiter: '接口限流',
   jwt: '登录有效期'
@@ -87,7 +86,7 @@ async function submit() {
   saving.value = true
   try {
     await saveConfigs(values)
-    ElMessage.success('保存成功')
+    ElMessage.success('系统配置已保存')
     load()
   } finally {
     saving.value = false

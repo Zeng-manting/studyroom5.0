@@ -24,7 +24,7 @@
       </view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading" class="loading">加载中…</view>
     <view v-else-if="finished && notices.length > 0" class="loading">没有更多了</view>
   </view>
 </template>

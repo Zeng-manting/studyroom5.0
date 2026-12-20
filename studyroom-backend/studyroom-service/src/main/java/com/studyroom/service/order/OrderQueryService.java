@@ -10,7 +10,7 @@ import com.studyroom.entity.vo.order.OrderListVO;
  * <ul>
  *   <li>FR-UC-035 订单列表：6 个 Tab（全部/待支付/已预约/进行中/已完成/已取消）</li>
  *   <li>FR-UC-036 倒计时字段：待支付(支付截止)/已预约(开始时间)/进行中(结束时间)</li>
- *   <li>FR-UC-037 操作按钮：按状态计算 actions（pay/cancel/sign/pause/resume/end/review/appeal）</li>
+ *   <li>FR-UC-037 操作按钮：按状态计算 actions（pay/cancel/sign/end/review/appeal）</li>
  *   <li>FR-UC-038 订单详情：状态时间轴 + 签到记录</li>
  * </ul>
  */

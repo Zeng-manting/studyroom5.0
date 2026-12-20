@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * 系统配置实体（system_config 表）—— FR-AD-026
  *
  * <p>键值型配置：退款规则（refund 分组）、订单超时（order）、签到窗口（sign）、
- * 暂停上限（pause）、信用阈值（credit）、限流（limiter）、JWT 有效期（jwt）等，
+ * 信用阈值（credit）、限流（limiter）、JWT 有效期（jwt）等，
  * 种子数据见 db/studyroom-db.sql 第 12.7 节。</p>
  */
 @Data
@@ -35,7 +35,7 @@ public class SystemConfig implements Serializable {
     @ApiModelProperty("配置值")
     private String configValue;
 
-    @ApiModelProperty("分组：refund/order/sign/pause/credit/limiter/jwt")
+    @ApiModelProperty("分组：refund/order/sign/credit/limiter/jwt")
     private String configGroup;
 
     @ApiModelProperty("说明")

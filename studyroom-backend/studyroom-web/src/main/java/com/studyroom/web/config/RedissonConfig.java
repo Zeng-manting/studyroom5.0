@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
  * <ul>
  *   <li>RLock 分布式锁：下单原子锁座（FR-UC-018）</li>
  *   <li>RRateLimiter 限流：登录/下单/签到/评价提交等核心接口（FR-SY-001）</li>
- *   <li>RDelayedQueue 延迟队列：支付超时取消、未签到取消、暂停超时结算（FR-SY-002）</li>
+ *   <li>RDelayedQueue 延迟队列：支付超时取消、未签到取消（FR-SY-002）</li>
  * </ul>
  */
 @Configuration

@@ -80,7 +80,7 @@ public class OrderDetailVO implements Serializable {
 
     /* ==================== 模块7 扩展（FR-UC-038 详情页） ==================== */
 
-    @ApiModelProperty("状态时间轴（FR-UC-038）：创建→支付→签到→暂停/恢复→结束/取消/退款")
+    @ApiModelProperty("状态时间轴（FR-UC-038）：创建→支付→签到→结束/取消/退款")
     private List<TimelineVO> timeline;
 
     @ApiModelProperty("签到 GPS 距离（米），FR-UC-038 签到记录")

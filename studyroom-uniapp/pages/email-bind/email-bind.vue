@@ -5,7 +5,7 @@
       <view class="bound-icon">✅</view>
       <view class="bound-text">已绑定邮箱</view>
       <view class="bound-email">{{ emailMasked }}</view>
-      <view class="bound-tip">关键通知（预约成功 / 退款到账）将发送到该邮箱</view>
+      <view class="bound-tip">关键通知（预约成功、退款到账）将发送到该邮箱</view>
     </view>
 
     <view v-else class="card">
@@ -35,7 +35,7 @@
           :disabled="countdown > 0 || sending"
           @click="onSendCode"
         >
-          {{ countdown > 0 ? `${countdown}s 后重发` : (sending ? '发送中...' : '获取验证码') }}
+          {{ countdown > 0 ? `${countdown}s 后重发` : (sending ? '发送中…' : '获取验证码') }}
         </button>
       </view>
 
@@ -85,7 +85,7 @@ onUnmounted(() => {
 /** 发送验证码（FR-UC-004 第一步） */
 async function onSendCode() {
   if (!email.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
-    uni.showToast({ title: '请输入正确的邮箱地址', icon: 'none' })
+    uni.showToast({ title: '请输入有效的邮箱地址', icon: 'none' })
     return
   }
   sending.value = true
@@ -114,7 +114,7 @@ async function onBind() {
     bound.value = status.bound
     emailMasked.value = status.emailMasked || ''
     await userStore.fetchUserInfo()
-    uni.showToast({ title: '绑定成功', icon: 'success' })
+    uni.showToast({ title: '邮箱已绑定', icon: 'success' })
   } catch (e) {
     /* 请求层已提示 */
   } finally {
