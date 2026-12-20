@@ -77,6 +77,20 @@
       }
     },
     {
+      "path": "pages/review/list",
+      "style": {
+        "navigationBarTitleText": "我的评价",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/review/store",
+      "style": {
+        "navigationBarTitleText": "学员评价",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/notice/list",
       "style": {
         "navigationBarTitleText": "公告中心",

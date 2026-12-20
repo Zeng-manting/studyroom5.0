@@ -6,7 +6,10 @@ import com.studyroom.common.annotation.RateLimiter;
 import com.studyroom.common.login.LoginUser;
 import com.studyroom.common.result.PageResult;
 import com.studyroom.common.result.Result;
+import com.studyroom.entity.dto.order.ReviewCommentDTO;
 import com.studyroom.entity.dto.order.ReviewCreateDTO;
+import com.studyroom.entity.dto.order.ReviewFollowUpDTO;
+import com.studyroom.entity.vo.review.ReviewLikeVO;
 import com.studyroom.entity.vo.review.ReviewVO;
 import com.studyroom.service.review.ReviewService;
 import io.swagger.annotations.Api;
@@ -14,6 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +36,9 @@ import java.util.concurrent.TimeUnit;
  *   <tr><td>POST</td><td>/api/review</td><td>提交评价（5星+标签+文字+图片）</td><td>FR-UC-039</td></tr>
  *   <tr><td>GET</td><td>/api/review/list</td><td>门店评价列表（脱敏）</td><td>FR-UC-040</td></tr>
  *   <tr><td>GET</td><td>/api/review/mine</td><td>我的评价列表</td><td>FR-UC-040</td></tr>
+ *   <tr><td>POST</td><td>/api/review/{id}/like</td><td>点赞/取消点赞</td><td>FR-UC-040</td></tr>
+ *   <tr><td>POST</td><td>/api/review/{id}/follow-up</td><td>提交追评（每条一次）</td><td>FR-UC-040</td></tr>
+ *   <tr><td>POST</td><td>/api/review/{id}/comment</td><td>评论评价/回复评论（一级）</td><td>FR-UC-040</td></tr>
  * </table>
  *
  * @author studyroom
@@ -82,5 +89,46 @@ public class ReviewController {
             @ApiParam(value = "页码", defaultValue = "1") @RequestParam(defaultValue = "1") Long page,
             @ApiParam(value = "每页条数", defaultValue = "10") @RequestParam(defaultValue = "10") Long size) {
         return Result.ok(reviewService.listMyReviews(user.getId(), page, size));
+    }
+
+    /**
+     * 点赞/取消点赞 —— 同一用户对同一评价仅一次，可取消
+     */
+    @PostMapping("/{id}/like")
+    @ApiOperation("点赞/取消点赞")
+    @RateLimiter(value = "review:like", permits = 10, interval = 10,
+            unit = TimeUnit.SECONDS, key = RateLimiter.KeyType.USER)
+    public Result<ReviewLikeVO> like(
+            @ApiParam(value = "评价ID", required = true) @PathVariable("id") Long reviewId,
+            @CurrentUser LoginUser user) {
+        return Result.ok(reviewService.toggleLike(user.getId(), reviewId));
+    }
+
+    /**
+     * 提交追评 —— 仅评价本人，每条评价仅一次
+     */
+    @PostMapping("/{id}/follow-up")
+    @ApiOperation("提交追评（每条评价仅一次）")
+    @RateLimiter(value = "review:follow-up", permits = 3, interval = 10,
+            unit = TimeUnit.SECONDS, key = RateLimiter.KeyType.USER)
+    public Result<ReviewVO.FollowUpVO> followUp(
+            @ApiParam(value = "评价ID", required = true) @PathVariable("id") Long reviewId,
+            @CurrentUser LoginUser user,
+            @Valid @RequestBody ReviewFollowUpDTO dto) {
+        return Result.ok(reviewService.followUp(user.getId(), reviewId, dto));
+    }
+
+    /**
+     * 评论评价 / 回复评论 —— parentId 为空直接评论，否则回复该评论（仅一级）
+     */
+    @PostMapping("/{id}/comment")
+    @ApiOperation("评论评价/回复评论")
+    @RateLimiter(value = "review:comment", permits = 5, interval = 10,
+            unit = TimeUnit.SECONDS, key = RateLimiter.KeyType.USER)
+    public Result<ReviewVO.CommentVO> comment(
+            @ApiParam(value = "评价ID", required = true) @PathVariable("id") Long reviewId,
+            @CurrentUser LoginUser user,
+            @Valid @RequestBody ReviewCommentDTO dto) {
+        return Result.ok(reviewService.comment(user.getId(), reviewId, dto));
     }
 }

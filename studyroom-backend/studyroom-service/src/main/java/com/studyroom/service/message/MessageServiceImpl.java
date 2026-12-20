@@ -137,6 +137,11 @@ public class MessageServiceImpl implements MessageService {
     }
 
     @Override
+    public void sendReviewMessage(Long userId, String title, String content, Long bizId) {
+        send(userId, UserMessage.TYPE_SYSTEM, title, content, "review", bizId);
+    }
+
+    @Override
     public void sendActivityMessage(Long userId, String title, String content) {
         send(userId, UserMessage.TYPE_ACTIVITY, title, content, null, null);
     }

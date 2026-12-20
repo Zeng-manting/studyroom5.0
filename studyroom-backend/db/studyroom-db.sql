@@ -495,6 +495,56 @@ CREATE TABLE `review_reply` (
     UNIQUE KEY `uk_review` (`review_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评价回复（FR-AD-018）';
 
+-- 5.4 评价点赞（每人每条评价仅一次，可取消）
+DROP TABLE IF EXISTS `review_like`;
+CREATE TABLE `review_like` (
+    `id`         BIGINT   NOT NULL                COMMENT '雪花ID',
+    `review_id`  BIGINT   NOT NULL                COMMENT '评价ID',
+    `user_id`    BIGINT   NOT NULL                COMMENT '点赞用户ID',
+    `create_time`DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_review_user` (`review_id`, `user_id`),
+    KEY `idx_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评价点赞';
+
+-- 5.5 追评（每条评价仅可追评一次）
+DROP TABLE IF EXISTS `review_follow_up`;
+CREATE TABLE `review_follow_up` (
+    `id`         BIGINT       NOT NULL                COMMENT '雪花ID',
+    `review_id`  BIGINT       NOT NULL                COMMENT '评价ID',
+    `user_id`    BIGINT       NOT NULL                COMMENT '追评用户ID',
+    `content`    VARCHAR(500) NOT NULL                COMMENT '追评内容 5-500 字',
+    `create_time`DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_review` (`review_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评价追评';
+
+-- 5.6 追评图片
+DROP TABLE IF EXISTS `review_follow_up_image`;
+CREATE TABLE `review_follow_up_image` (
+    `id`           BIGINT       NOT NULL                COMMENT '雪花ID',
+    `follow_up_id` BIGINT       NOT NULL                COMMENT '追评ID',
+    `image_url`    VARCHAR(512) NOT NULL                COMMENT '图片URL',
+    `sort`         INT          DEFAULT 0               COMMENT '排序',
+    PRIMARY KEY (`id`),
+    KEY `idx_follow_up_sort` (`follow_up_id`, `sort`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='追评图片';
+
+-- 5.7 评价评论（支持一级回复：parent_id 指向被回复评论）
+DROP TABLE IF EXISTS `review_comment`;
+CREATE TABLE `review_comment` (
+    `id`         BIGINT       NOT NULL                COMMENT '雪花ID',
+    `review_id`  BIGINT       NOT NULL                COMMENT '评价ID',
+    `user_id`    BIGINT       NOT NULL                COMMENT '评论用户ID',
+    `parent_id`  BIGINT       DEFAULT NULL            COMMENT '被回复评论ID（一级回复）',
+    `content`    VARCHAR(200) NOT NULL                COMMENT '评论内容 1-200 字',
+    `deleted`    TINYINT      DEFAULT 0               COMMENT '逻辑删除 0正常 1删除',
+    `create_time`DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_review_time` (`review_id`, `create_time`),
+    KEY `idx_parent` (`parent_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评价评论';
+
 -- ===============================================================
 -- 六、公告域（FR-UC-041 ~ 043 / FR-AD-015 / 016）
 -- ===============================================================
@@ -819,13 +869,13 @@ INSERT INTO `system_config` (`id`, `config_key`, `config_value`, `config_group`,
 (17, 'jwt.admin.expire_seconds',    '7200',   'jwt',   '管理员Token有效期（秒）=2小时，FR-AD-001');
 
 -- ===============================================================
--- 表清单（合计 26 张业务表）
+-- 表清单（合计 30 张业务表）
 -- ===============================================================
 -- 用户域：user / user_credit_log / user_balance_log / user_subscribe_message / user_message / feedback
 -- 门店域：store / store_banner / store_blacklist / seat_type / seat
 -- 价格域：package / price_rule
 -- 订单域：orders / order_payment / order_refund / order_extension / order_sign / order_appeal / order_pause
--- 评价域：review / review_image / review_reply
+-- 评价域：review / review_image / review_reply / review_like / review_follow_up / review_follow_up_image / review_comment
 -- 公告域：notice / notice_attachment / notice_read
 -- 营销域：coupon / coupon_claim
 -- 财务域：finance_record

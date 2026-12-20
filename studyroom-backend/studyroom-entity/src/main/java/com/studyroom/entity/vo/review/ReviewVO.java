@@ -24,6 +24,9 @@ public class ReviewVO implements Serializable {
     @ApiModelProperty("订单ID")
     private Long orderId;
 
+    @ApiModelProperty("门店名称")
+    private String storeName;
+
     @ApiModelProperty("评分1-5")
     private Integer score;
 
@@ -53,6 +56,68 @@ public class ReviewVO implements Serializable {
 
     @ApiModelProperty("管理员回复（FR-AD-018）")
     private ReplyVO reply;
+
+    @ApiModelProperty("点赞数")
+    private Integer likeCount;
+
+    @ApiModelProperty("当前用户是否已点赞")
+    private Boolean liked;
+
+    @ApiModelProperty("我的追评（每条评价仅一次）")
+    private FollowUpVO followUp;
+
+    @ApiModelProperty("评论数")
+    private Integer commentCount;
+
+    @ApiModelProperty("评论列表（按时间升序，parentId 非空为回复）")
+    private List<CommentVO> comments;
+
+    /**
+     * 评论 VO
+     */
+    @Data
+    @ApiModel("评价评论")
+    public static class CommentVO implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        @ApiModelProperty("评论ID")
+        private Long id;
+
+        @ApiModelProperty("被回复评论ID")
+        private Long parentId;
+
+        @ApiModelProperty("昵称（脱敏）")
+        private String nickname;
+
+        @ApiModelProperty("头像")
+        private String avatar;
+
+        @ApiModelProperty("评论内容")
+        private String content;
+
+        @ApiModelProperty("评论时间")
+        private LocalDateTime createTime;
+    }
+
+    /**
+     * 追评 VO
+     */
+    @Data
+    @ApiModel("评价追评")
+    public static class FollowUpVO implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        @ApiModelProperty("追评内容")
+        private String content;
+
+        @ApiModelProperty("追评图片URL列表")
+        private List<String> images;
+
+        @ApiModelProperty("追评时间")
+        private LocalDateTime createTime;
+    }
 
     /**
      * 管理员回复 VO

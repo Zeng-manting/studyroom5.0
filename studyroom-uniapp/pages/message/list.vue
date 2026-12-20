@@ -182,6 +182,12 @@ async function onMsgClick(m) {
   }
   if (m.bizType === 'order' && m.bizId) {
     uni.navigateTo({ url: `/pages/order/detail?orderId=${m.bizId}` })
+    return
+  }
+  // 评价回复提醒：跳转「我的评价」查看门店回复
+  // 兼容早期未带 bizType 的历史消息，按标题兜底识别
+  if (m.bizType === 'review' || (!m.bizType && (m.title || '').includes('评价'))) {
+    uni.navigateTo({ url: '/pages/review/list' })
   }
 }
 

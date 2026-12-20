@@ -132,6 +132,15 @@
         </view>
       </view>
 
+      <!-- 学员评价入口 -->
+      <view class="card review-entry" @click="goReviews">
+        <view class="review-entry-main">
+          <text class="review-entry-title">学员评价</text>
+          <text class="review-entry-sub">看看大家的学习体验</text>
+        </view>
+        <text class="review-entry-arrow">›</text>
+      </view>
+
       <!-- 底部预约汇总 -->
       <view class="footer-bar">
         <view class="footer-info">
@@ -375,6 +384,12 @@ async function loadBlacklist() {
   blacklist.value = await getBlacklist(storeId.value, selectedDate.value)
 }
 
+function goReviews() {
+  if (!detail.value) return
+  const name = encodeURIComponent(detail.value.name || '')
+  uni.navigateTo({ url: `/pages/review/store?storeId=${detail.value.id}&storeName=${name}` })
+}
+
 function goSeatMap() {
   if (!canGoSeat.value) return
   const startTime = `${selectedDate.value} ${selectedTime.value}`
@@ -412,6 +427,12 @@ onMounted(async () => {
 .body { padding: 24rpx; }
 .card { background: #fff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 24rpx; }
 .booking-card { padding-bottom: 30rpx; }
+
+.review-entry { display: flex; align-items: center; justify-content: space-between; }
+.review-entry-main { display: flex; flex-direction: column; gap: 6rpx; }
+.review-entry-title { font-size: 30rpx; font-weight: 600; color: #1f2329; }
+.review-entry-sub { font-size: 24rpx; color: #86909c; }
+.review-entry-arrow { font-size: 40rpx; color: #c9cdd4; }
 
 .store-name { font-size: 36rpx; font-weight: 700; color: #1f2329; margin-bottom: 16rpx; display: flex; align-items: center; gap: 12rpx; }
 .store-status { font-size: 22rpx; padding: 2rpx 12rpx; border-radius: 8rpx; }

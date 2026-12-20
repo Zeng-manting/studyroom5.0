@@ -1,7 +1,10 @@
 package com.studyroom.service.review;
 
 import com.studyroom.common.result.PageResult;
+import com.studyroom.entity.dto.order.ReviewCommentDTO;
 import com.studyroom.entity.dto.order.ReviewCreateDTO;
+import com.studyroom.entity.dto.order.ReviewFollowUpDTO;
+import com.studyroom.entity.vo.review.ReviewLikeVO;
 import com.studyroom.entity.vo.review.ReviewVO;
 
 /**
@@ -39,4 +42,21 @@ public interface ReviewService {
      * 指定订单是否已评价（订单列表/详情"评价"按钮依据，FR-UC-037）
      */
     boolean hasReviewed(Long orderId);
+
+    /**
+     * 点赞/取消点赞（同一用户对同一评价仅可点一次，可取消）
+     *
+     * @return 当前点赞状态与最新点赞数
+     */
+    ReviewLikeVO toggleLike(Long userId, Long reviewId);
+
+    /**
+     * 提交追评（仅评价本人、每条评价仅一次，文字 5-500 字 + 图片≤6 张）
+     */
+    ReviewVO.FollowUpVO followUp(Long userId, Long reviewId, ReviewFollowUpDTO dto);
+
+    /**
+     * 评论评价（parentId 为空直接评论，否则回复该评论，仅支持一级回复）
+     */
+    ReviewVO.CommentVO comment(Long userId, Long reviewId, ReviewCommentDTO dto);
 }

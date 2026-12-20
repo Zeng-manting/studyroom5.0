@@ -46,6 +46,9 @@ public interface MessageService {
     /** 发送系统通知 */
     void sendSystemMessage(Long userId, String title, String content);
 
+    /** 发送评价回复提醒（bizType=review，消息中心可跳转「我的评价」） */
+    void sendReviewMessage(Long userId, String title, String content, Long bizId);
+
     /** 发送活动消息 */
     void sendActivityMessage(Long userId, String title, String content);
 }

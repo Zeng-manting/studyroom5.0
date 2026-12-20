@@ -120,8 +120,8 @@ public class AdminReviewServiceImpl implements AdminReviewService {
             reply.setAdminId(adminId);
             reviewReplyMapper.insert(reply);
             // 首次回复站内信通知（事务提交语义由调用方消息服务自身的异步/独立事务承担）
-            messageService.sendSystemMessage(review.getUserId(), "您的评价已收到回复",
-                    "您的评价已收到门店回复，快去看看吧。");
+            messageService.sendReviewMessage(review.getUserId(), "你的评价已收到回复",
+                    "你的评价已收到门店回复，快去看看吧。", reviewId);
             log.info("[AdminReview] FR-AD-018 新增回复: reviewId={}, admin={}", reviewId, adminId);
         } else {
             existing.setContent(dto.getContent().trim());
