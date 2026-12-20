@@ -129,17 +129,18 @@ onReachBottom(() => loadLogs(false))
 </script>
 
 <style scoped>
-.page { padding: 24rpx; padding-bottom: 60rpx; }
+.page { padding: 24rpx; padding-bottom: 160rpx; }
 
 .balance-card {
-  background: linear-gradient(135deg, #4a7cf7, #6a5af9);
+  background: linear-gradient(135deg, #4fcd86, #22b573);
   border-radius: 24rpx; padding: 48rpx 36rpx; color: #fff; margin-bottom: 24rpx;
+  box-shadow: 0 12rpx 28rpx rgba(34, 181, 115, .22);
 }
 .balance-label { font-size: 24rpx; opacity: .85; }
 .balance-num { font-size: 72rpx; font-weight: 700; margin-top: 12rpx; }
 .credit-row { margin-top: 16rpx; font-size: 24rpx; opacity: .85; display: flex; gap: 12rpx; }
 .recharge-btn {
-  margin-top: 32rpx; background: #fff; color: #4a7cf7;
+  margin-top: 32rpx; background: #fff; color: #22b573;
   border-radius: 999rpx; font-size: 28rpx; width: 240rpx;
 }
 
@@ -163,7 +164,7 @@ onReachBottom(() => loadLogs(false))
 
 /* 充值弹层 */
 .mask {
-  position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 99;
+  position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000;
   display: flex; align-items: flex-end;
 }
 .recharge-panel {
@@ -176,7 +177,7 @@ onReachBottom(() => loadLogs(false))
   background: #f5f6fa; color: #303133; font-size: 30rpx; font-weight: 600;
   border: 1rpx solid transparent;
 }
-.amount-item.active { background: #eef3fe; color: #4a7cf7; border-color: #4a7cf7; }
+.amount-item.active { background: #eef8f2; color: #22b573; border-color: #22b573; }
 .custom-row {
   display: flex; align-items: center; gap: 16rpx; margin-top: 28rpx;
   font-size: 28rpx; color: #606266;
@@ -187,7 +188,7 @@ onReachBottom(() => loadLogs(false))
 }
 .pay-tip { margin-top: 20rpx; font-size: 22rpx; color: #b0b3ba; text-align: center; }
 .confirm-btn {
-  margin-top: 32rpx; background: #4a7cf7; color: #fff;
+  margin-top: 32rpx; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 32rpx;
 }
 .confirm-btn[disabled] { opacity: .6; }

@@ -1,100 +1,64 @@
 <template>
-  <!-- 首页：门店列表（FR-UC-007~010）+ 快捷入口 -->
+  <!-- 首页：门店选择（绿色渐变头部 + 门店卡片，参考自助门店小程序布局） -->
   <view class="page">
+    <!-- 顶部渐变区 -->
     <view class="hero">
-      <view class="hero-title">无人自习室</view>
-      <view class="hero-sub">{{ greeting }}，{{ userInfo ? userInfo.nickname : '同学' }}</view>
-    </view>
+      <view class="hero-title">选择门店</view>
+      <view class="hero-sub">{{ greeting }}，找一间安静的自习室</view>
 
-    <!-- 搜索栏 -->
-    <view class="search-bar">
-      <input v-model="keyword" class="search-input" placeholder="搜索门店名称 / 地址"
-             confirm-type="search" @confirm="loadStores" />
-      <view class="search-btn" @click="loadStores">搜索</view>
+      <view class="search-row">
+        <view class="search-box">
+          <view class="icon-search" />
+          <input
+            v-model="keyword"
+            class="search-input"
+            placeholder="搜索门店名称 / 地址"
+            confirm-type="search"
+            @confirm="loadStores"
+          />
+          <text v-if="keyword" class="search-clear" @click="clearKeyword">✕</text>
+        </view>
+        <view class="search-action" @click="loadStores">搜索</view>
+      </view>
     </view>
 
     <!-- 门店列表 -->
-    <view v-if="loading" class="loading">加载中…</view>
-    <view v-else-if="stores.length === 0" class="empty">
-      <text class="empty-icon">🏫</text>
-      <text>暂无门店</text>
-    </view>
-    <view v-else class="store-list">
-      <view v-for="s in stores" :key="s.id" class="store-card" @click="goStore(s.id)">
-        <image v-if="s.coverImage" class="store-cover" :src="s.coverImage" mode="aspectFill" />
-        <view v-else class="store-cover store-cover-empty">📖</view>
-        <view class="store-info">
-          <view class="store-name">{{ s.name }}</view>
-          <view class="store-addr">{{ s.address }}</view>
-          <view class="store-meta">
-            <text class="store-rating">★ {{ s.rating || '5.0' }}</text>
-            <text class="store-hours">{{ s.businessHours }}</text>
-            <text class="store-status" :class="`st-${s.status}`">{{ s.statusDesc }}</text>
+    <view class="sheet">
+      <view class="section-head">
+        <text class="section-title">附近门店</text>
+        <text class="section-count">{{ stores.length }} 家门店</text>
+      </view>
+
+      <view v-if="loading" class="loading">加载中…</view>
+      <view v-else-if="stores.length === 0" class="empty">
+        <text class="empty-icon">🏫</text>
+        <text>没有找到相关门店</text>
+      </view>
+
+      <view v-else class="store-list">
+        <view v-for="s in stores" :key="s.id" class="store-card" @click="goStore(s.id)">
+          <view class="cover">
+            <image v-if="s.coverImage" class="cover-img" :src="s.coverImage" mode="aspectFill" />
+            <view v-else class="cover-ph">📖</view>
+            <view class="status-badge" :class="`badge-${s.status}`">{{ s.statusDesc }}</view>
           </view>
-          <view v-if="s.facilityList && s.facilityList.length" class="store-tags">
-            <text v-for="(f, i) in s.facilityList.slice(0, 3)" :key="i" class="tag">{{ f }}</text>
+
+          <view class="store-info">
+            <view class="store-name">{{ s.name }}</view>
+            <view class="store-sub">支持余额支付 · 到店扫码签到</view>
+            <view class="store-addr">{{ s.address }}</view>
+            <view v-if="s.facilityList && s.facilityList.length" class="tags">
+              <text v-for="(f, i) in s.facilityList.slice(0, 3)" :key="i" class="tag">{{ f }}</text>
+            </view>
+            <view class="store-foot">
+              <view class="meta">
+                <text class="rating">★ {{ s.rating || '5.0' }}</text>
+                <text class="hours">{{ s.businessHours }}</text>
+              </view>
+              <view class="book-btn">前往预约</view>
+            </view>
           </view>
         </view>
-      </view>
-    </view>
-
-    <!-- 快捷入口 -->
-    <view class="card">
-      <view class="card-title">学习服务</view>
-      <view class="entry" @click="goCheckIn">
-        <text class="entry-icon">📷</text>
-        <text class="entry-label">到店扫码签到</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goOrders">
-        <text class="entry-icon">📋</text>
-        <text class="entry-label">我的订单</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goMessages">
-        <text class="entry-icon">🔔</text>
-        <text class="entry-label">消息中心</text>
-        <text v-if="unreadTotal > 0" class="entry-badge">{{ unreadTotal > 99 ? '99+' : unreadTotal }}</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goNotices">
-        <text class="entry-icon">📢</text>
-        <text class="entry-label">公告中心</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goProfile">
-        <text class="entry-icon">👤</text>
-        <text class="entry-label">个人资料</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goEmailBind">
-        <text class="entry-icon">📧</text>
-        <text class="entry-label">绑定邮箱</text>
-        <text class="entry-tag" :class="{ ok: emailBound }">{{ emailBound ? '已绑定' : '未绑定' }}</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goWallet">
-        <text class="entry-icon">💰</text>
-        <text class="entry-label">我的钱包</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goCredit">
-        <text class="entry-icon">🛡️</text>
-        <text class="entry-label">我的信用</text>
-        <text class="entry-tag" :class="{ warn: creditLimited }">
-          {{ creditLimited ? '受限中' : '信用良好' }}
-        </text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goStats">
-        <text class="entry-icon">📊</text>
-        <text class="entry-label">学习统计</text>
-        <text class="entry-arrow">›</text>
-      </view>
-      <view class="entry" @click="goSettings">
-        <text class="entry-icon">⚙️</text>
-        <text class="entry-label">设置</text>
-        <text class="entry-arrow">›</text>
       </view>
     </view>
 
@@ -108,20 +72,14 @@ import { computed, onMounted, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
 import { getStoreList } from '@/api/store'
-import { getUnreadCount } from '@/api/message'
 import { getNoticePopup } from '@/api/notice'
 import PrivacyPopup from '@/components/privacy-popup.vue'
 
 const userStore = useUserStore()
 const userInfo = computed(() => userStore.userInfo)
-const emailBound = computed(() => userStore.emailBound)
-/** FR-UC-054 信用受限标记（入口提示） */
-const creditLimited = computed(() => (userStore.userInfo && userStore.userInfo.creditStatus) === 1)
 
 /** FR-UC-050 隐私协议弹窗：未同意过则首次进入弹出 */
 const showPrivacy = ref(false)
-/** FR-UC-045 消息未读总数（角标） */
-const unreadTotal = ref(0)
 /** FR-UC-042 重要公告弹窗（已读后不再弹） */
 const importantNotice = ref(null)
 
@@ -140,51 +98,30 @@ const greeting = computed(() => {
 async function loadStores() {
   loading.value = true
   try {
-    stores.value = await getStoreList(keyword.value || undefined)
+    stores.value = (await getStoreList(keyword.value || undefined)) || []
   } finally {
     loading.value = false
   }
 }
 
+function clearKeyword() {
+  keyword.value = ''
+  loadStores()
+}
+
 function goStore(id) {
   uni.navigateTo({ url: `/pages/store/detail?storeId=${id}` })
 }
-function goProfile() {
-  uni.navigateTo({ url: '/pages/profile/profile' })
-}
-function goCheckIn() {
-  // 到店扫码签到（FR-UC-029，模块6）
-  uni.navigateTo({ url: '/pages/sign/checkin' })
-}
-function goEmailBind() {
-  uni.navigateTo({ url: '/pages/email-bind/email-bind' })
-}
-/* ---- 模块7 快捷入口 ---- */
-function goOrders() { uni.navigateTo({ url: '/pages/order/list' }) }
-function goMessages() { uni.navigateTo({ url: '/pages/message/list' }) }
-function goNotices() { uni.navigateTo({ url: '/pages/notice/list' }) }
-function goWallet() { uni.navigateTo({ url: '/pages/wallet/index' }) }
-/* ---- 模块8 信用入口（FR-UC-053/054） ---- */
-function goCredit() { uni.navigateTo({ url: '/pages/credit/index' }) }
-function goStats() { uni.navigateTo({ url: '/pages/stats/index' }) }
-function goSettings() { uni.navigateTo({ url: '/pages/profile/settings' }) }
 
 onMounted(async () => {
   loadStores()
-  // 若已登录则静默刷新用户信息（store 中方法名为 fetchUserInfo）
   if (userStore.isLogged) userStore.fetchUserInfo().catch(() => {})
 })
 
 onShow(() => {
-  // 首次进入：隐私协议未同意 → 弹窗（FR-UC-050）
   if (userStore.userInfo && userStore.userInfo.privacyAgreed === false) {
     showPrivacy.value = true
   }
-  // 消息未读角标（FR-UC-045，失败静默；后端返回总数 Long）
-  getUnreadCount().then((n) => {
-    unreadTotal.value = Number(n || 0)
-  }).catch(() => {})
-  // 重要公告弹窗（FR-UC-042：最新一条重要且未读）
   getNoticePopup().then((n) => {
     importantNotice.value = n
     if (n) {
@@ -202,48 +139,90 @@ onShow(() => {
 </script>
 
 <style scoped>
-.page { padding: 24rpx; padding-bottom: 60rpx; }
-.hero { padding: 20rpx 8rpx 28rpx; }
-.hero-title { font-size: 44rpx; font-weight: 700; color: #1f2329; }
-.hero-sub { margin-top: 8rpx; font-size: 26rpx; color: #86909c; }
+.page { min-height: 100vh; background: #f5f7f6; }
 
-.search-bar { display: flex; align-items: center; gap: 16rpx; margin-bottom: 24rpx; }
-.search-input { flex: 1; height: 76rpx; padding: 0 28rpx; background: #fff; border-radius: 40rpx; font-size: 28rpx; }
-.search-btn { width: 120rpx; height: 76rpx; line-height: 76rpx; text-align: center; background: #4a7cf7; color: #fff; border-radius: 40rpx; font-size: 28rpx; }
+/* ---------- 顶部渐变 ---------- */
+.hero {
+  padding: calc(var(--status-bar-height) + env(safe-area-inset-top) + 32rpx) 32rpx 128rpx;
+  background: linear-gradient(160deg, #5bd08b 0%, #2fb86c 100%);
+  border-radius: 0 0 48rpx 48rpx;
+}
+.hero-title { text-align: center; font-size: 36rpx; font-weight: 600; color: #fff; letter-spacing: 2rpx; }
+.hero-sub { margin-top: 12rpx; text-align: center; font-size: 24rpx; color: rgba(255, 255, 255, .88); }
 
-.loading, .empty { padding: 80rpx 0; text-align: center; color: #86909c; font-size: 26rpx; }
-.empty-icon { display: block; font-size: 80rpx; margin-bottom: 16rpx; }
+.search-row { display: flex; align-items: center; gap: 16rpx; margin-top: 40rpx; }
+.search-box {
+  flex: 1; display: flex; align-items: center; height: 88rpx;
+  padding: 0 28rpx; background: #fff; border-radius: 999rpx;
+  box-shadow: 0 8rpx 24rpx rgba(15, 90, 50, .12);
+}
+.icon-search {
+  position: relative; width: 24rpx; height: 24rpx; margin-right: 18rpx;
+  border: 3rpx solid #9aa3ad; border-radius: 50%; flex-shrink: 0;
+}
+.icon-search::after {
+  content: ''; position: absolute; right: -10rpx; bottom: -4rpx;
+  width: 14rpx; height: 3rpx; background: #9aa3ad; transform: rotate(45deg);
+}
+.search-input { flex: 1; font-size: 27rpx; color: #1a1d1f; }
+.search-clear { padding: 0 8rpx; font-size: 24rpx; color: #b6bcc4; }
+.search-action {
+  height: 88rpx; line-height: 88rpx; padding: 0 32rpx;
+  background: rgba(255, 255, 255, .22); border: 1rpx solid rgba(255, 255, 255, .5);
+  border-radius: 999rpx; color: #fff; font-size: 27rpx;
+}
 
-.store-list { display: flex; flex-direction: column; gap: 20rpx; margin-bottom: 32rpx; }
-.store-card { display: flex; gap: 20rpx; background: #fff; border-radius: 20rpx; padding: 20rpx; }
-.store-cover { width: 180rpx; height: 180rpx; border-radius: 14rpx; background: #f2f3f5; flex-shrink: 0; }
-.store-cover-empty { display: flex; align-items: center; justify-content: center; font-size: 60rpx; }
+/* ---------- 内容区 ---------- */
+.sheet { position: relative; margin-top: -88rpx; padding: 0 24rpx 160rpx; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 8rpx 20rpx; }
+.section-title { font-size: 32rpx; font-weight: 600; color: #fff; }
+.section-count { font-size: 23rpx; color: rgba(255, 255, 255, .8); }
+
+.loading, .empty { padding: 96rpx 0; text-align: center; color: #86909c; font-size: 26rpx; }
+.empty-icon { display: block; font-size: 76rpx; margin-bottom: 16rpx; }
+
+.store-list { display: flex; flex-direction: column; gap: 20rpx; }
+.store-card {
+  display: flex; gap: 20rpx; padding: 20rpx;
+  background: #fff; border-radius: 24rpx;
+  box-shadow: 0 6rpx 20rpx rgba(31, 41, 55, .04);
+}
+
+.cover {
+  position: relative; width: 200rpx; height: 200rpx; flex-shrink: 0;
+  border-radius: 18rpx; overflow: hidden;
+  background: linear-gradient(140deg, #e9f8f0, #d2f0e0);
+}
+.cover-img { width: 100%; height: 100%; }
+.cover-ph { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 64rpx; }
+.status-badge {
+  position: absolute; left: 0; top: 0; padding: 4rpx 14rpx;
+  font-size: 20rpx; color: #fff; background: rgba(34, 181, 115, .92);
+  border-radius: 0 0 14rpx 0;
+}
+.badge-0 { background: rgba(134, 144, 156, .92); }
+.badge-2 { background: rgba(255, 125, 0, .92); }
+
 .store-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.store-name { font-size: 32rpx; font-weight: 600; color: #1f2329; }
-.store-addr { margin-top: 6rpx; font-size: 24rpx; color: #86909c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.store-meta { margin-top: 10rpx; display: flex; align-items: center; gap: 16rpx; font-size: 24rpx; }
-.store-rating { color: #ff9c38; }
-.store-hours { color: #86909c; }
-.store-status { padding: 2rpx 12rpx; border-radius: 8rpx; font-size: 22rpx; }
-.st-1 { color: #00b42a; background: rgba(0, 180, 42, .1); }
-.st-0 { color: #86909c; background: #f2f3f5; }
-.st-2 { color: #ff7d00; background: rgba(255, 125, 0, .1); }
-.store-tags { margin-top: 10rpx; display: flex; gap: 10rpx; }
-.tag { padding: 2rpx 12rpx; background: #f2f3f5; border-radius: 6rpx; font-size: 22rpx; color: #4e5969; }
+.store-name {
+  font-size: 31rpx; font-weight: 600; color: #1a1d1f; line-height: 40rpx;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.store-sub { margin-top: 6rpx; font-size: 22rpx; color: #22b573; }
+.store-addr {
+  margin-top: 8rpx; font-size: 23rpx; color: #86909c; line-height: 32rpx;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 8rpx; }
+.tag { padding: 2rpx 12rpx; background: #f1f8f4; border-radius: 6rpx; font-size: 20rpx; color: #4e8f6d; }
 
-.card { background: #fff; border-radius: 20rpx; padding: 24rpx; margin-top: 8rpx; }
-.card-title { font-size: 30rpx; font-weight: 600; color: #1f2329; margin-bottom: 12rpx; }
-.entry { display: flex; align-items: center; padding: 22rpx 8rpx; border-bottom: 1rpx solid #f2f3f5; }
-.entry:last-child { border-bottom: none; }
-.entry-icon { font-size: 36rpx; margin-right: 18rpx; }
-.entry-label { flex: 1; font-size: 28rpx; color: #1f2329; }
-.entry-tag { font-size: 24rpx; color: #ff7d00; }
-.entry-tag.ok { color: #00b42a; }
-.entry-tag.warn { color: #f53f3f; font-weight: 600; }
-.entry-arrow { color: #c9cdd4; font-size: 32rpx; }
-.entry-badge {
-  min-width: 36rpx; padding: 0 10rpx; margin-left: auto; margin-right: 8rpx;
-  background: #e74c3c; color: #fff; border-radius: 999rpx;
-  font-size: 20rpx; line-height: 36rpx; text-align: center;
+.store-foot { margin-top: auto; padding-top: 12rpx; display: flex; align-items: center; justify-content: space-between; }
+.meta { display: flex; align-items: center; gap: 14rpx; font-size: 22rpx; }
+.rating { color: #ff9c38; }
+.hours { color: #86909c; }
+.book-btn {
+  padding: 10rpx 26rpx; background: #22b573; color: #fff;
+  border-radius: 999rpx; font-size: 24rpx;
+  box-shadow: 0 6rpx 14rpx rgba(34, 181, 115, .25);
 }
 </style>

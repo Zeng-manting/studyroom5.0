@@ -319,7 +319,7 @@ export default {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #f5f6fa;
+  background: #f5f7f6;
   padding: 30rpx;
 }
 
@@ -335,7 +335,7 @@ export default {
   font-size: 40rpx;
   font-weight: 600;
   margin: 20rpx 0 16rpx;
-  color: #1f2329;
+  color: #1a1d1f;
 }
 .scan-desc {
   font-size: 26rpx;
@@ -345,7 +345,7 @@ export default {
   margin-bottom: 30rpx;
 }
 .tip-card {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 16rpx;
   padding: 24rpx;
   text-align: left;
@@ -365,7 +365,7 @@ export default {
 .loc-error {
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #e54d42;
+  color: #f04438;
 }
 
 /* ---------- 结果卡片（成功/失败共用） ---------- */
@@ -391,7 +391,7 @@ export default {
 }
 .result-icon.fail {
   background: #fdeceb;
-  color: #e54d42;
+  color: #f04438;
 }
 @keyframes pop {
   0% { transform: scale(0.3); opacity: 0; }
@@ -400,7 +400,7 @@ export default {
 .result-title {
   font-size: 38rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: #1a1d1f;
   margin: 28rpx 0 12rpx;
 }
 .late-badge {
@@ -414,7 +414,7 @@ export default {
 }
 .fail-reason {
   font-size: 28rpx;
-  color: #e54d42;
+  color: #f04438;
   background: #fdeceb;
   border-radius: 12rpx;
   padding: 20rpx 24rpx;
@@ -424,7 +424,7 @@ export default {
 
 /* ---------- 信息卡片 ---------- */
 .info-card {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 16rpx;
   padding: 10rpx 24rpx;
   margin-bottom: 36rpx;
@@ -435,8 +435,8 @@ export default {
   justify-content: space-between;
   padding: 18rpx 0;
   font-size: 28rpx;
-  color: #1f2329;
-  border-bottom: 1rpx solid #f0f1f3;
+  color: #1a1d1f;
+  border-bottom: 1rpx solid #f1f4f2;
 }
 .info-row:last-child { border-bottom: none; }
 .label { color: #86909c; }
@@ -446,7 +446,7 @@ export default {
 .form-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: #1a1d1f;
   margin-bottom: 8rpx;
 }
 .form-desc {
@@ -461,24 +461,24 @@ export default {
 }
 /* H5 手动输入签到码 */
 .h5-code-input {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 12rpx;
   padding: 20rpx 24rpx;
   font-size: 28rpx;
-  color: #1f2329;
+  color: #1a1d1f;
   margin-bottom: 24rpx;
 }
 .picker-value {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 12rpx;
   padding: 20rpx 24rpx;
   font-size: 28rpx;
-  color: #1f2329;
+  color: #1a1d1f;
 }
 .appeal-textarea {
   width: 100%;
   box-sizing: border-box;
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 12rpx;
   padding: 20rpx 24rpx;
   font-size: 28rpx;
@@ -514,13 +514,13 @@ export default {
 .img-add {
   width: 180rpx;
   height: 180rpx;
-  border: 2rpx dashed #c9cdd4;
+  border: 2rpx dashed #c3c9c6;
   border-radius: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 56rpx;
-  color: #c9cdd4;
+  color: #c3c9c6;
 }
 
 /* ---------- 申诉已提交 ---------- */
@@ -529,7 +529,7 @@ export default {
 .done-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: #1a1d1f;
   margin: 20rpx 0 10rpx;
 }
 .done-desc {
@@ -541,7 +541,7 @@ export default {
 
 /* ---------- 按钮 ---------- */
 .btn-primary {
-  background: #4a7cf7;
+  background: #22b573;
   color: #fff;
   font-size: 30rpx;
   border-radius: 44rpx;
@@ -549,10 +549,10 @@ export default {
 }
 .btn-plain {
   background: #fff;
-  color: #4a7cf7;
+  color: #22b573;
   font-size: 30rpx;
   border-radius: 44rpx;
-  border: 2rpx solid #4a7cf7;
+  border: 2rpx solid #22b573;
   margin-top: 20rpx;
 }
 </style>

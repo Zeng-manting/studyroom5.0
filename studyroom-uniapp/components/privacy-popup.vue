@@ -69,16 +69,16 @@ function onReject() {
   width: 620rpx; background: #fff; border-radius: 24rpx; padding: 40rpx 36rpx;
   display: flex; flex-direction: column;
 }
-.popup-title { font-size: 34rpx; font-weight: 700; color: #1f2329; text-align: center; }
+.popup-title { font-size: 34rpx; font-weight: 700; color: #1a1d1f; text-align: center; }
 .popup-body { max-height: 480rpx; margin-top: 24rpx; }
 .clause { font-size: 26rpx; color: #606266; line-height: 1.8; margin-bottom: 8rpx; }
 .popup-btns { display: flex; gap: 24rpx; margin-top: 32rpx; }
 .btn-reject {
-  flex: 1; background: #f5f6fa; color: #606266;
+  flex: 1; background: #f5f7f6; color: #606266;
   border-radius: 999rpx; font-size: 28rpx;
 }
 .btn-agree {
-  flex: 1; background: #4a7cf7; color: #fff;
+  flex: 1; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 28rpx;
 }
 </style>

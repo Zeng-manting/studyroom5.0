@@ -152,18 +152,18 @@ async function onSave() {
   padding: 28rpx 0; border-bottom: 1rpx solid #f0f0f0;
 }
 .row:last-child { border-bottom: none; }
-.label { width: 140rpx; color: #606266; }
+.label { width: 140rpx; color: #4e5969; }
 .avatar-btn {
   display: flex; align-items: center; background: transparent; padding: 0; margin: 0;
   line-height: normal;
 }
 .avatar-btn::after { border: none; }
 .avatar { width: 108rpx; height: 108rpx; border-radius: 50%; background: #f0f0f0; }
-.hint { margin-left: 24rpx; color: #909399; font-size: 26rpx; }
+.hint { margin-left: 24rpx; color: #86909c; font-size: 26rpx; }
 .nickname-input { flex: 1; text-align: right; }
-.gender-picker { flex: 1; text-align: right; color: #303133; }
+.gender-picker { flex: 1; text-align: right; color: #1a1d1f; }
 .save-btn {
-  margin-top: 48rpx; background: #4a7cf7; color: #fff;
+  margin-top: 48rpx; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 32rpx;
 }
 .save-btn[disabled] { opacity: .6; }

@@ -48,6 +48,7 @@
           </template>
           <el-menu-item index="/notice">公告管理</el-menu-item>
           <el-menu-item index="/review">评价管理</el-menu-item>
+          <el-menu-item index="/feedback">意见反馈</el-menu-item>
         </el-sub-menu>
         <el-menu-item index="/statistics">
           <el-icon><TrendCharts /></el-icon>

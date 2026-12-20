@@ -68,7 +68,7 @@ export default {
   min-height: 100vh;
   padding: 120rpx 48rpx 0;
   box-sizing: border-box;
-  background: linear-gradient(180deg, #4a7cf7 0%, #f5f6fa 42%);
+  background: linear-gradient(180deg, #22b573 0%, #f5f7f6 42%);
 }
 
 .brand {
@@ -99,28 +99,28 @@ export default {
   background: #ffffff;
   border-radius: 24rpx;
   padding: 48rpx 40rpx;
-  box-shadow: 0 12rpx 40rpx rgba(29, 61, 148, 0.12);
+  box-shadow: 0 12rpx 40rpx rgba(31, 41, 55, 0.1);
 }
 
 .field-label {
   font-size: 26rpx;
-  color: #606266;
+  color: #4e5969;
   margin-bottom: 16rpx;
 }
 
 .account-input {
   height: 92rpx;
   padding: 0 24rpx;
-  background: #f5f6fa;
+  background: #f5f7f6;
   border-radius: 16rpx;
   font-size: 30rpx;
-  color: #303133;
+  color: #1a1d1f;
 }
 
 .tips {
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #909399;
+  color: #86909c;
 }
 
 .btn-primary {
@@ -128,7 +128,7 @@ export default {
   height: 92rpx;
   line-height: 92rpx;
   border-radius: 46rpx;
-  background: #4a7cf7;
+  background: #22b573;
   color: #ffffff;
   font-size: 32rpx;
   border: none;

@@ -67,8 +67,8 @@ function goCheckIn() {
 }
 
 function goOrders() {
-  // FR-UC-035 订单列表页
-  uni.navigateTo({ url: '/pages/order/list' })
+  // 订单列表为底部 tab 页
+  uni.switchTab({ url: '/pages/order/list' })
 }
 
 function goHome() {
@@ -84,28 +84,28 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.page { padding: 60rpx 32rpx; background: #f5f6fa; min-height: 100vh; }
+.page { padding: 60rpx 32rpx; background: #f5f7f6; min-height: 100vh; }
 
 /* 绿色勾动画（FR-UC-028） */
 .success-anim { display: flex; flex-direction: column; align-items: center; padding: 40rpx 0 60rpx; }
-.circle { width: 140rpx; height: 140rpx; border-radius: 50%; background: #00b42a; display: flex; align-items: center; justify-content: center; animation: pop .45s cubic-bezier(.68, -.55, .27, 1.55); }
+.circle { width: 140rpx; height: 140rpx; border-radius: 50%; background: #22b573; display: flex; align-items: center; justify-content: center; animation: pop .45s cubic-bezier(.68, -.55, .27, 1.55); }
 .check { width: 64rpx; height: 36rpx; border-left: 10rpx solid #fff; border-bottom: 10rpx solid #fff; transform: rotate(-45deg) translate(2rpx, -6rpx); }
 @keyframes pop { 0% { transform: scale(0); } 80% { transform: scale(1.12); } 100% { transform: scale(1); } }
-.success-text { margin-top: 28rpx; font-size: 38rpx; font-weight: 700; color: #1f2329; }
+.success-text { margin-top: 28rpx; font-size: 38rpx; font-weight: 700; color: #1a1d1f; }
 .success-sub { margin-top: 10rpx; font-size: 26rpx; color: #86909c; }
 
-.card { background: #fff; border-radius: 20rpx; padding: 8rpx 24rpx; }
-.summary-row { display: flex; justify-content: space-between; padding: 22rpx 0; border-bottom: 1rpx solid #f7f8fa; }
+.card { background: #fff; border-radius: 24rpx; padding: 8rpx 24rpx; }
+.summary-row { display: flex; justify-content: space-between; padding: 22rpx 0; border-bottom: 1rpx solid #f6f8f7; }
 .summary-row:last-child { border-bottom: none; }
 .s-label { font-size: 27rpx; color: #86909c; }
-.s-value { font-size: 27rpx; color: #1f2329; }
+.s-value { font-size: 27rpx; color: #1a1d1f; }
 .s-value.pay { color: #ff7d00; font-weight: 700; }
 
 .tips { margin-top: 24rpx; padding: 0 8rpx; }
-.tip { font-size: 22rpx; color: #c9cdd4; line-height: 1.8; }
+.tip { font-size: 22rpx; color: #c3c9c6; line-height: 1.8; }
 
 .btn-group { margin-top: 60rpx; display: flex; flex-direction: column; gap: 24rpx; }
 .btn { height: 88rpx; line-height: 88rpx; border-radius: 44rpx; font-size: 30rpx; }
-.btn.primary { background: #4a7cf7; color: #fff; }
-.btn.plain { background: #fff; color: #4a7cf7; border: 2rpx solid #4a7cf7; }
+.btn.primary { background: #22b573; color: #fff; }
+.btn.plain { background: #fff; color: #22b573; border: 2rpx solid #22b573; }
 </style>

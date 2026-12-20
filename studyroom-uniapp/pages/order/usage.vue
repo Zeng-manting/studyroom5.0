@@ -287,7 +287,7 @@ export default {
 <style scoped>
 .page {
   min-height: 100vh;
-  background: #f5f6fa;
+  background: #f5f7f6;
   padding: 30rpx;
 }
 .card {
@@ -322,7 +322,7 @@ export default {
   display: block;
   font-size: 96rpx;
   font-weight: 700;
-  color: #1f2329;
+  color: #1a1d1f;
   font-family: 'DIN Alternate', 'Menlo', monospace;
   letter-spacing: 4rpx;
 }
@@ -335,7 +335,7 @@ export default {
 .meta-grid {
   display: flex;
   flex-wrap: wrap;
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 16rpx;
   padding: 12rpx 24rpx;
   margin-bottom: 36rpx;
@@ -351,7 +351,7 @@ export default {
 }
 .meta-value {
   font-size: 28rpx;
-  color: #1f2329;
+  color: #1a1d1f;
 }
 .meta-value.small { font-size: 24rpx; }
 
@@ -362,28 +362,28 @@ export default {
   gap: 20rpx;
 }
 .btn-primary {
-  background: #4a7cf7;
+  background: #22b573;
   color: #fff;
   font-size: 30rpx;
   border-radius: 44rpx;
 }
 .btn-end {
   background: #fdeceb;
-  color: #e54d42;
+  color: #f04438;
   font-size: 30rpx;
   border-radius: 44rpx;
 }
 .btn-plain {
   background: #fff;
-  color: #4a7cf7;
-  border: 2rpx solid #4a7cf7;
+  color: #22b573;
+  border: 2rpx solid #22b573;
   font-size: 30rpx;
   border-radius: 44rpx;
   margin-top: 24rpx;
 }
 .btn-extend {
-  background: #eef3ff;
-  color: #4a7cf7;
+  background: #e9f9f1;
+  color: #22b573;
   font-size: 30rpx;
   border-radius: 44rpx;
 }
@@ -407,7 +407,7 @@ export default {
 .extend-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: #1a1d1f;
   text-align: center;
 }
 .extend-sub {
@@ -425,20 +425,20 @@ export default {
   flex: 1;
   text-align: center;
   padding: 20rpx 0;
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 14rpx;
   font-size: 28rpx;
   color: #4e5969;
   border: 2rpx solid transparent;
 }
 .hour-item.active {
-  background: #eef3ff;
-  color: #4a7cf7;
-  border-color: #4a7cf7;
+  background: #e9f9f1;
+  color: #22b573;
+  border-color: #22b573;
   font-weight: 600;
 }
 .extend-fee {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 16rpx;
   padding: 6rpx 24rpx;
   margin-bottom: 24rpx;
@@ -449,11 +449,11 @@ export default {
   padding: 16rpx 0;
   font-size: 26rpx;
   color: #4e5969;
-  border-bottom: 1rpx solid #f0f1f3;
+  border-bottom: 1rpx solid #f1f4f2;
 }
 .fee-row:last-child { border-bottom: none; }
 .fee-amount {
-  color: #e54d42;
+  color: #f04438;
   font-weight: 700;
   font-size: 30rpx;
 }
@@ -469,16 +469,16 @@ export default {
   align-items: center;
   gap: 6rpx;
   padding: 18rpx 0;
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 14rpx;
   font-size: 28rpx;
   color: #4e5969;
   border: 2rpx solid transparent;
 }
 .pay-item.active {
-  background: #eef3ff;
-  color: #4a7cf7;
-  border-color: #4a7cf7;
+  background: #e9f9f1;
+  color: #22b573;
+  border-color: #22b573;
   font-weight: 600;
 }
 .pay-sub {
@@ -489,7 +489,7 @@ export default {
 .hint {
   margin-top: 24rpx;
   font-size: 22rpx;
-  color: #c9cdd4;
+  color: #c3c9c6;
   text-align: center;
   line-height: 1.6;
 }
@@ -515,12 +515,12 @@ export default {
 .result-title {
   font-size: 36rpx;
   font-weight: 600;
-  color: #1f2329;
+  color: #1a1d1f;
   text-align: center;
   margin: 24rpx 0 30rpx;
 }
 .settle-card {
-  background: #f7f8fa;
+  background: #f6f8f7;
   border-radius: 16rpx;
   padding: 10rpx 24rpx;
 }
@@ -529,12 +529,12 @@ export default {
   justify-content: space-between;
   padding: 18rpx 0;
   font-size: 28rpx;
-  color: #1f2329;
-  border-bottom: 1rpx solid #f0f1f3;
+  color: #1a1d1f;
+  border-bottom: 1rpx solid #f1f4f2;
 }
 .info-row:last-child { border-bottom: none; }
 .label { color: #86909c; }
 .strong { font-weight: 600; }
-.refund { color: #e54d42; font-weight: 600; }
+.refund { color: #f04438; font-weight: 600; }
 .muted { color: #86909c; }
 </style>

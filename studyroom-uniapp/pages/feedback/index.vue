@@ -94,13 +94,13 @@ async function onSubmit() {
 .type-block { display: flex; gap: 16rpx; flex-wrap: wrap; }
 .type-item {
   padding: 12rpx 32rpx; border-radius: 999rpx; font-size: 26rpx;
-  background: #f5f6fa; color: #606266; border: 1rpx solid transparent;
+  background: #f5f7f6; color: #4e5969; border: 1rpx solid transparent;
 }
-.type-item.active { background: #eef3fe; color: #4a7cf7; border-color: #4a7cf7; }
+.type-item.active { background: #e9f9f1; color: #22b573; border-color: #22b573; }
 
 .content-input {
   width: 100%; box-sizing: border-box; margin-top: 32rpx;
-  background: #f5f6fa; border-radius: 16rpx; padding: 24rpx;
+  background: #f5f7f6; border-radius: 16rpx; padding: 24rpx;
   font-size: 28rpx; min-height: 240rpx;
 }
 .word-count { text-align: right; font-size: 22rpx; color: #b0b3ba; margin-top: 8rpx; }
@@ -121,7 +121,7 @@ async function onSubmit() {
 }
 
 .submit-btn {
-  margin-top: 40rpx; background: #4a7cf7; color: #fff;
+  margin-top: 40rpx; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 32rpx;
 }
 .submit-btn[disabled] { opacity: .6; }

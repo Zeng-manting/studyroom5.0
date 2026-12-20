@@ -9,7 +9,7 @@
           <view class="scene-name">{{ s.label }}</view>
           <view class="scene-desc">{{ s.desc }}</view>
         </view>
-        <switch :checked="subscribed[s.key] !== false" color="#4a7cf7" @change="(e) =>onSwitch(e, s.key)" />
+        <switch :checked="subscribed[s.key] !== false" color="#22b573" @change="(e) =>onSwitch(e, s.key)" />
       </view>
     </view>
 
@@ -154,20 +154,20 @@ function onLogout() {
 <style scoped>
 .page { padding: 24rpx; padding-bottom: 60rpx; }
 .card { background: #fff; border-radius: 24rpx; padding: 8rpx 32rpx; margin-bottom: 24rpx; }
-.card-title { font-size: 30rpx; font-weight: 600; color: #1f2329; padding: 24rpx 0 8rpx; }
+.card-title { font-size: 30rpx; font-weight: 600; color: #1a1d1f; padding: 24rpx 0 8rpx; }
 
 .scene-row {
   display: flex; justify-content: space-between; align-items: center;
   padding: 24rpx 0; border-bottom: 1rpx solid #f0f0f0;
 }
 .scene-row:last-child { border-bottom: none; }
-.scene-name { font-size: 28rpx; color: #303133; }
+.scene-name { font-size: 28rpx; color: #1a1d1f; }
 .scene-desc { margin-top: 4rpx; font-size: 22rpx; color: #b0b3ba; }
 
 .cell {
   display: flex; justify-content: space-between; align-items: center;
   padding: 28rpx 0; border-bottom: 1rpx solid #f0f0f0;
-  font-size: 28rpx; color: #303133;
+  font-size: 28rpx; color: #1a1d1f;
 }
 .cell:last-child { border-bottom: none; }
 .arrow { color: #b0b3ba; font-size: 32rpx; }

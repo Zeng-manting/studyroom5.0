@@ -419,78 +419,78 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.page { padding-bottom: 200rpx; background: #f5f6fa; min-height: 100vh; }
+.page { padding-bottom: 200rpx; background: #f5f7f6; min-height: 100vh; }
 .banner { height: 360rpx; }
 .banner-img { width: 100%; height: 360rpx; }
-.banner-empty { display: flex; align-items: center; justify-content: center; font-size: 100rpx; background: #4a7cf7; }
+.banner-empty { display: flex; align-items: center; justify-content: center; font-size: 100rpx; background: linear-gradient(160deg, #5bd08b 0%, #2fb86c 100%); }
 
 .body { padding: 24rpx; }
-.card { background: #fff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 24rpx; }
+.card { background: #fff; border-radius: 24rpx; padding: 28rpx; margin-bottom: 24rpx; box-shadow: 0 6rpx 20rpx rgba(31, 41, 55, .04); }
 .booking-card { padding-bottom: 30rpx; }
 
 .review-entry { display: flex; align-items: center; justify-content: space-between; }
 .review-entry-main { display: flex; flex-direction: column; gap: 6rpx; }
-.review-entry-title { font-size: 30rpx; font-weight: 600; color: #1f2329; }
+.review-entry-title { font-size: 30rpx; font-weight: 600; color: #1a1d1f; }
 .review-entry-sub { font-size: 24rpx; color: #86909c; }
-.review-entry-arrow { font-size: 40rpx; color: #c9cdd4; }
+.review-entry-arrow { font-size: 40rpx; color: #c3c9c6; }
 
-.store-name { font-size: 36rpx; font-weight: 700; color: #1f2329; margin-bottom: 16rpx; display: flex; align-items: center; gap: 12rpx; }
+.store-name { font-size: 36rpx; font-weight: 700; color: #1a1d1f; margin-bottom: 16rpx; display: flex; align-items: center; gap: 12rpx; }
 .store-status { font-size: 22rpx; padding: 2rpx 12rpx; border-radius: 8rpx; }
-.st-1 { color: #00b42a; background: rgba(0, 180, 42, .1); }
+.st-1 { color: #22b573; background: rgba(34, 181, 115, .1); }
 .st-0 { color: #86909c; background: #f2f3f5; }
 .st-2 { color: #ff7d00; background: rgba(255, 125, 0, .1); }
 .row { display: flex; align-items: center; padding: 12rpx 0; }
 .row-icon { margin-right: 14rpx; }
 .row-text { flex: 1; font-size: 26rpx; color: #4e5969; }
-.row-arrow { font-size: 24rpx; color: #1677ff; }
+.row-arrow { font-size: 24rpx; color: #22b573; }
 .desc { margin-top: 12rpx; font-size: 26rpx; color: #86909c; line-height: 1.6; }
 .tags { margin-top: 16rpx; display: flex; flex-wrap: wrap; gap: 12rpx; }
 .tag { padding: 4rpx 16rpx; background: #f2f3f5; border-radius: 8rpx; font-size: 22rpx; color: #4e5969; }
 
 /* 小时 / 套餐分段切换 */
-.mode-tabs { display: flex; padding: 6rpx; margin-bottom: 28rpx; border-radius: 16rpx; background: #f2f4f8; }
+.mode-tabs { display: flex; padding: 6rpx; margin-bottom: 28rpx; border-radius: 16rpx; background: #f0f3f1; }
 .mode-tab { flex: 1; padding: 18rpx 0; text-align: center; border-radius: 12rpx; font-size: 28rpx; color: #4e5969; transition: all .2s ease; }
-.mode-tab.active { background: #fff; color: #1677ff; font-weight: 600; box-shadow: 0 2rpx 10rpx rgba(31, 35, 41, .06); }
+.mode-tab.active { background: #fff; color: #22b573; font-weight: 600; box-shadow: 0 2rpx 10rpx rgba(31, 35, 41, .06); }
 
 /* 横向日期 */
 .date-bar { white-space: nowrap; margin: 0 -4rpx; }
-.date-item { display: inline-flex; flex-direction: column; align-items: center; width: 104rpx; padding: 18rpx 0; margin: 0 4rpx; border-radius: 16rpx; background: #f7f8fa; transition: all .2s ease; }
-.date-item.active { background: #1677ff; box-shadow: 0 6rpx 16rpx rgba(22, 119, 255, .18); }
+.date-item { display: inline-flex; flex-direction: column; align-items: center; width: 104rpx; padding: 18rpx 0; margin: 0 4rpx; border-radius: 16rpx; background: #f6f8f7; transition: all .2s ease; }
+.date-item.active { background: #22b573; box-shadow: 0 6rpx 16rpx rgba(34, 181, 115, .18); }
 .date-item.active .date-week, .date-item.active .date-day { color: #fff; }
 .date-week { font-size: 22rpx; color: #86909c; }
-.date-day { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; color: #1f2329; }
+.date-day { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; color: #1a1d1f; }
 
-.section-head { display: flex; align-items: center; justify-content: space-between; margin: 32rpx 0 20rpx; font-size: 29rpx; font-weight: 600; color: #1f2329; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin: 32rpx 0 20rpx; font-size: 29rpx; font-weight: 600; color: #1a1d1f; }
 .section-note { font-size: 23rpx; font-weight: 400; color: #86909c; }
 .closed-tip { padding: 36rpx 0; text-align: center; color: #ff7d00; font-size: 26rpx; }
 
 /* 时长选项：参考图的描边按钮，选中项仅用品牌蓝强调 */
 .dur-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
-.dur-item { width: calc((100% - 48rpx) / 4); box-sizing: border-box; text-align: center; padding: 20rpx 0; border: 2rpx solid #e5e8ef; border-radius: 12rpx; background: #fff; font-size: 25rpx; color: #1f2329; transition: all .2s ease; }
-.dur-item.active { border-color: #1677ff; background: #eef5ff; color: #1677ff; font-weight: 600; }
-.dur-item.disabled { border-color: #f0f1f5; background: #f5f6fa; color: #c9cdd4; text-decoration: line-through; }
+.dur-item { width: calc((100% - 48rpx) / 4); box-sizing: border-box; text-align: center; padding: 20rpx 0; border: 2rpx solid #e8ecea; border-radius: 12rpx; background: #fff; font-size: 25rpx; color: #1a1d1f; transition: all .2s ease; }
+.dur-item.active { border-color: #22b573; background: #e9f9f1; color: #22b573; font-weight: 600; }
+.dur-item.disabled { border-color: #f0f1f5; background: #f5f7f6; color: #c3c9c6; text-decoration: line-through; }
 
 .pkg-tabs { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
-.pkg-tab { flex: 1; text-align: center; padding: 14rpx 0; border-radius: 12rpx; background: #f7f8fa; font-size: 25rpx; color: #4e5969; }
-.pkg-tab.active { background: #eef5ff; color: #1677ff; font-weight: 600; }
-.pkg-item { display: flex; align-items: center; padding: 22rpx; border: 2rpx solid #edf0f5; border-radius: 14rpx; margin-bottom: 16rpx; transition: all .2s ease; }
-.pkg-item.active { border-color: #1677ff; background: #f5f9ff; }
+.pkg-tab { flex: 1; text-align: center; padding: 14rpx 0; border-radius: 12rpx; background: #f6f8f7; font-size: 25rpx; color: #4e5969; }
+.pkg-tab.active { background: #e9f9f1; color: #22b573; font-weight: 600; }
+.pkg-item { display: flex; align-items: center; padding: 22rpx; border: 2rpx solid #eef2f0; border-radius: 14rpx; margin-bottom: 16rpx; transition: all .2s ease; }
+.pkg-item.active { border-color: #22b573; background: #f2fbf7; }
 .pkg-info { flex: 1; min-width: 0; }
-.pkg-name { font-size: 28rpx; font-weight: 600; color: #1f2329; }
+.pkg-name { font-size: 28rpx; font-weight: 600; color: #1a1d1f; }
 .pkg-desc { margin-top: 6rpx; font-size: 23rpx; color: #86909c; }
 .pkg-price { text-align: right; padding-left: 16rpx; }
-.pkg-now { font-size: 32rpx; font-weight: 700; color: #1677ff; }
-.pkg-origin { margin-left: 10rpx; font-size: 22rpx; color: #c9cdd4; text-decoration: line-through; }
+.pkg-now { font-size: 32rpx; font-weight: 700; color: #f04438; }
+.pkg-origin { margin-left: 10rpx; font-size: 22rpx; color: #c3c9c6; text-decoration: line-through; }
 .pkg-empty { padding: 36rpx 0; text-align: center; color: #86909c; font-size: 26rpx; }
 
 /* 起止时间：开始时间可选，结束时间由时长或套餐自动生成 */
 .time-section { margin-top: 30rpx; padding-top: 2rpx; border-top: 2rpx solid #f3f4f6; }
 .time-picker-row { display: flex; align-items: center; }
 .time-picker { flex: 1; min-width: 0; }
-.time-field { height: 132rpx; box-sizing: border-box; padding: 20rpx 22rpx; border: 2rpx solid #e5e8ef; border-radius: 16rpx; background: #f8f9fb; }
+.time-field { height: 132rpx; box-sizing: border-box; padding: 20rpx 22rpx; border: 2rpx solid #e8ecea; border-radius: 16rpx; background: #f8faf9; }
 .time-field.end { flex: 1; min-width: 0; }
 .time-label { font-size: 22rpx; color: #86909c; }
-.time-value { margin-top: 10rpx; font-size: 34rpx; line-height: 1.2; font-weight: 600; color: #1f2329; }
+.time-value { margin-top: 10rpx; font-size: 34rpx; line-height: 1.2; font-weight: 600; color: #1a1d1f; }
 .time-field.placeholder .time-value { font-size: 27rpx; font-weight: 400; color: #a9b0bc; }
 .time-arrow { width: 56rpx; flex-shrink: 0; text-align: center; font-size: 30rpx; color: #a9b0bc; }
 .time-tip { margin-top: 16rpx; font-size: 22rpx; line-height: 1.5; color: #86909c; }
@@ -500,10 +500,10 @@ onMounted(async () => {
 .footer-sum { font-size: 23rpx; line-height: 1.4; color: #4e5969; }
 .footer-hint { font-size: 25rpx; color: #86909c; }
 .footer-price { margin-top: 4rpx; font-size: 22rpx; color: #4e5969; }
-.footer-price text { margin-left: 6rpx; font-size: 34rpx; font-weight: 700; color: #1677ff; }
-.footer-btn { width: 220rpx; height: 84rpx; line-height: 84rpx; margin: 0; padding: 0; background: #1677ff; color: #fff; font-size: 29rpx; border-radius: 42rpx; }
+.footer-price text { margin-left: 6rpx; font-size: 34rpx; font-weight: 700; color: #f04438; }
+.footer-btn { width: 220rpx; height: 84rpx; line-height: 84rpx; margin: 0; padding: 0; background: #22b573; color: #fff; font-size: 29rpx; border-radius: 42rpx; }
 .footer-btn::after { border: none; }
-.footer-btn.disabled { background: #c9cdd4; }
+.footer-btn.disabled { background: #c3c9c6; }
 
 .loading { padding: 120rpx 0; text-align: center; color: #86909c; }
 </style>

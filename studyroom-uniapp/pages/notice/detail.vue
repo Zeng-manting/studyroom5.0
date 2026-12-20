@@ -68,17 +68,17 @@ onLoad(async (query) => {
 <style scoped>
 .page { padding: 24rpx; }
 .card { background: #fff; border-radius: 24rpx; padding: 32rpx; margin-bottom: 24rpx; }
-.card-title { font-size: 30rpx; font-weight: 600; color: #1f2329; margin-bottom: 16rpx; }
+.card-title { font-size: 30rpx; font-weight: 600; color: #1a1d1f; margin-bottom: 16rpx; }
 
 .notice-title-row { display: flex; align-items: center; gap: 12rpx; }
 .important-tag {
-  flex-shrink: 0; background: #fdeaea; color: #e74c3c;
+  flex-shrink: 0; background: #fdeaea; color: #f04438;
   font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx;
 }
-.title { font-size: 36rpx; font-weight: 700; color: #1f2329; }
-.meta { margin-top: 16rpx; font-size: 24rpx; color: #909399; padding-bottom: 20rpx; border-bottom: 1rpx solid #f0f0f0; }
+.title { font-size: 36rpx; font-weight: 700; color: #1a1d1f; }
+.meta { margin-top: 16rpx; font-size: 24rpx; color: #86909c; padding-bottom: 20rpx; border-bottom: 1rpx solid #f0f0f0; }
 
-.content { margin-top: 24rpx; font-size: 28rpx; color: #303133; line-height: 1.8; }
+.content { margin-top: 24rpx; font-size: 28rpx; color: #1a1d1f; line-height: 1.8; }
 
 .attach-item {
   display: flex; align-items: center; gap: 16rpx;
@@ -86,8 +86,8 @@ onLoad(async (query) => {
 }
 .attach-item:last-child { border-bottom: none; }
 .attach-icon { font-size: 32rpx; }
-.attach-name { flex: 1; font-size: 26rpx; color: #303133; word-break: break-all; }
-.attach-arrow { font-size: 24rpx; color: #4a7cf7; }
+.attach-name { flex: 1; font-size: 26rpx; color: #1a1d1f; word-break: break-all; }
+.attach-arrow { font-size: 24rpx; color: #22b573; }
 
 .loading { text-align: center; color: #b0b3ba; padding: 160rpx 0; }
 </style>

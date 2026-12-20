@@ -1,48 +1,76 @@
 <template>
-  <!-- FR-UC-035 六 Tab 订单列表 / FR-UC-036 倒计时三态 / FR-UC-037 动态操作按钮 -->
+  <!-- FR-UC-035 订单列表（卡片式布局）/ FR-UC-036 倒计时 / FR-UC-037 动态操作按钮 -->
   <view class="page">
-    <!-- 六 Tab（FR-UC-035） -->
-    <view class="tabs">
-      <view v-for="t in tabs" :key="t.value" class="tab" :class="{ active: currentTab === t.value }"
-            @click="switchTab(t.value)">{{ t.label }}</view>
-    </view>
+    <!-- 分类 Tab -->
+    <scroll-view class="tabs" scroll-x :show-scrollbar="false">
+      <view
+        v-for="t in tabs"
+        :key="t.value"
+        class="tab"
+        :class="{ active: currentTab === t.value }"
+        @click="switchTab(t.value)"
+      >{{ t.label }}</view>
+    </scroll-view>
 
-    <!-- 订单列表 -->
+    <!-- 空态 -->
     <view v-if="orders.length === 0 && !loading" class="empty">
       <text class="empty-icon">📋</text>
       <text>暂无订单</text>
     </view>
 
-    <view v-for="o in orders" :key="o.orderId" class="order-card" @click="goDetail(o.orderId)">
-      <view class="order-head">
-        <text class="store-name">{{ o.storeName }}</text>
+    <!-- 订单卡片 -->
+    <view v-for="o in orders" :key="o.orderId" class="order-card">
+      <view class="card-head">
+        <view class="store-line" @click="goDetail(o.orderId)">
+          <text class="store-name">{{ o.storeName }}</text>
+          <text class="arrow">›</text>
+        </view>
         <text class="status" :class="`st-${o.status}`">{{ o.statusDesc }}</text>
       </view>
 
-      <view class="order-body">
+      <view class="time-row">
+        <view class="clock" />
+        <text class="time">{{ fmt(o.startTime) }} → {{ fmt(o.endTime) }}</text>
+        <text class="pay">¥{{ o.payAmount }}</text>
+      </view>
+
+      <view class="info">
         <view class="info-line">
-          <text class="seat">{{ o.seatNo }} 号座位 · {{ o.packageName }}</text>
+          <text class="label">座位</text>
+          <text class="value">{{ o.seatNo }} 号 · {{ o.packageName }}</text>
         </view>
-        <view class="info-line time">
-          {{ fmt(o.startTime) }} ~ {{ fmt(o.endTime) }}
+        <view class="info-line">
+          <text class="label">下单</text>
+          <text class="value">{{ fmt(o.createTime) }}</text>
         </view>
+        <view class="info-line">
+          <text class="label">单号</text>
+          <text class="value order-no">{{ o.orderNo }}</text>
+          <text class="copy" @click.stop="copyNo(o.orderNo)">复制</text>
+        </view>
+        <view v-if="o.refundAmount > 0" class="info-line">
+          <text class="label">退款</text>
+          <text class="value refund">¥{{ o.refundAmount }}</text>
+        </view>
+      </view>
 
-        <!-- FR-UC-036 倒计时三态 -->
-        <view v-if="countdownText(o)" class="countdown" :class="countdownClass(o)">
-          {{ countdownText(o) }}
-        </view>
+      <!-- FR-UC-036 倒计时三态 -->
+      <view v-if="countdownText(o)" class="countdown" :class="countdownClass(o)">
+        {{ countdownText(o) }}
+      </view>
 
-        <view class="order-foot">
-          <view class="amount">
-            <text v-if="o.refundAmount > 0" class="refund">已退 ¥{{ o.refundAmount }}</text>
-            <text class="pay">¥{{ o.payAmount }}</text>
-          </view>
-          <!-- FR-UC-037 动态操作按钮：后端计算 actions，前端零逻辑渲染 -->
-          <view class="actions">
-            <view v-for="a in o.actions" :key="a" class="action-btn"
-                  :class="`btn-${a}`" @click.stop="onAction(a, o)">{{ actionLabel(a) }}</view>
-          </view>
+      <view class="card-foot">
+        <!-- FR-UC-037 动态操作按钮：后端计算 actions，前端零逻辑渲染 -->
+        <view class="actions">
+          <view
+            v-for="a in o.actions"
+            :key="a"
+            class="action-btn"
+            :class="`btn-${a}`"
+            @click.stop="onAction(a, o)"
+          >{{ actionLabel(a) }}</view>
         </view>
+        <view class="detail-btn" @click.stop="goDetail(o.orderId)">详情</view>
       </view>
     </view>
 
@@ -53,9 +81,9 @@
 
 <script setup>
 /**
- * 订单列表页 —— FR-UC-035/036/037（模块7）
- * 六 Tab：0全部/1待支付/2已预约/3进行中/4已完成/5已取消（已取消含退款中/已退款/申诉中）
- * 倒计时三态：待支付(红)=payDeadline、已预约(蓝)=startTime、进行中(绿)=endTime
+ * 订单列表页 —— FR-UC-035/036/037（底部「订单」tab）
+ * 六 Tab：0全部/1待支付/2已预约/3进行中/4已完成/5已取消
+ * 倒计时三态：待支付(红)=payDeadline、已预约(绿)=startTime、进行中(绿)=endTime
  * 操作按钮：后端 actions 数组驱动，前端只做映射与跳转
  */
 import { ref } from 'vue'
@@ -88,7 +116,7 @@ const fmt = (t) => (t ? dayjs(t).format('MM-DD HH:mm') : '')
 /* ---------- FR-UC-036 倒计时三态 ---------- */
 function countdownTarget(o) {
   if (o.status === 0 && o.payDeadline) return { target: o.payDeadline, prefix: '支付剩余', cls: 'cd-red' }
-  if (o.status === 1 && o.signTime == null && o.startTime) return { target: o.startTime, prefix: '开始于', cls: 'cd-blue' }
+  if (o.status === 1 && o.signTime == null && o.startTime) return { target: o.startTime, prefix: '开始于', cls: 'cd-green' }
   if (o.status === 2 && o.endTime) return { target: o.endTime, prefix: '结束剩余', cls: 'cd-green' }
   return null
 }
@@ -138,8 +166,8 @@ function onAction(action, o) {
       uni.navigateTo({ url: `/pages/review/create?orderId=${o.orderId}&storeName=${encodeURIComponent(o.storeName)}` })
       break
     case 'appeal':
-      // 爽约申诉（FR-UC-032 申诉状态在详情页展示，提交入口在详情页）
-      goDetail(o.orderId)
+      // 爽约申诉：进入订单详情并自动展开申诉表单（FR-UC-032）
+      uni.navigateTo({ url: `/pages/order/detail?orderId=${o.orderId}&appeal=1` })
       break
   }
 }
@@ -161,6 +189,11 @@ function confirmCancel(o) {
       } catch (e) { /* 请求层已提示 */ }
     }
   })
+}
+
+function copyNo(no) {
+  if (!no) return
+  uni.setClipboardData({ data: String(no), success: () => uni.showToast({ title: '已复制单号', icon: 'none' }) })
 }
 
 /* ---------- 分页加载 ---------- */
@@ -204,7 +237,6 @@ onPullDownRefresh(async () => {
 onReachBottom(() => load(false))
 
 onShow(() => {
-  // 从详情/支付/评价页返回时刷新当前 Tab
   refresh()
   timer = setInterval(() => { now.value = Date.now() }, 1000)
 })
@@ -212,51 +244,86 @@ onHide(() => { if (timer) clearInterval(timer) })
 </script>
 
 <style scoped>
-.page { padding: 24rpx; padding-bottom: 60rpx; }
+.page { padding: 0 24rpx 160rpx; background: #f5f7f6; min-height: 100vh; }
 
+/* ---------- 分类 Tab ---------- */
 .tabs {
-  display: flex; background: #fff; border-radius: 999rpx;
-  padding: 8rpx; margin-bottom: 24rpx;
+  white-space: nowrap;
+  background: #fff; padding: 0 8rpx;
+  margin: 0 -24rpx 20rpx; border-bottom: 1rpx solid #eef1f3;
 }
 .tab {
-  flex: 1; text-align: center; padding: 14rpx 0;
-  font-size: 26rpx; color: #606266; border-radius: 999rpx;
+  display: inline-block; padding: 26rpx 20rpx 22rpx;
+  font-size: 27rpx; color: #606266; position: relative;
 }
-.tab.active { background: #4a7cf7; color: #fff; font-weight: 600; }
+.tab.active { color: #1a1d1f; font-weight: 600; }
+.tab.active::after {
+  content: ''; position: absolute; left: 50%; bottom: 8rpx;
+  width: 40rpx; height: 6rpx; margin-left: -20rpx;
+  background: #22b573; border-radius: 999rpx;
+}
 
-.order-card { background: #fff; border-radius: 24rpx; padding: 28rpx; margin-bottom: 24rpx; }
-.order-head { display: flex; justify-content: space-between; align-items: center; }
-.store-name { font-size: 30rpx; font-weight: 600; color: #1f2329; }
-.status { font-size: 26rpx; }
-.st-0 { color: #e74c3c; } .st-1 { color: #4a7cf7; } .st-2 { color: #27ae60; }
+/* ---------- 订单卡片 ---------- */
+.order-card {
+  background: #fff; border-radius: 24rpx; padding: 26rpx 26rpx 22rpx;
+  margin-bottom: 20rpx; box-shadow: 0 6rpx 20rpx rgba(31, 41, 55, .04);
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; }
+.store-line { display: flex; align-items: center; min-width: 0; }
+.store-name {
+  font-size: 30rpx; font-weight: 600; color: #1a1d1f;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.arrow { margin-left: 6rpx; color: #b6bcc4; font-size: 30rpx; }
+.status { flex-shrink: 0; margin-left: 16rpx; font-size: 25rpx; }
+.st-0 { color: #f04438; } .st-1 { color: #22b573; } .st-2 { color: #22b573; }
 .st-3 { color: #909399; } .st-4, .st-5, .st-6, .st-7 { color: #b0b3ba; }
 
-.order-body { margin-top: 16rpx; }
-.info-line { font-size: 26rpx; color: #606266; line-height: 44rpx; }
-.seat { color: #303133; }
-.time { color: #86909c; }
-
-.countdown { margin-top: 12rpx; font-size: 26rpx; font-weight: 600; }
-.cd-red { color: #e74c3c; }
-.cd-blue { color: #4a7cf7; }
-.cd-green { color: #27ae60; }
-
-.order-foot {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid #f0f0f0;
+.time-row {
+  display: flex; align-items: center; margin-top: 18rpx;
+  padding-bottom: 18rpx; border-bottom: 1rpx dashed #eef1f3;
 }
-.amount { display: flex; align-items: baseline; gap: 12rpx; }
-.refund { font-size: 24rpx; color: #27ae60; }
-.pay { font-size: 34rpx; font-weight: 700; color: #e74c3c; }
+.clock {
+  position: relative; width: 26rpx; height: 26rpx; margin-right: 12rpx;
+  border: 3rpx solid #22b573; border-radius: 50%; flex-shrink: 0;
+}
+.clock::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 3rpx; height: 9rpx; margin-left: -1rpx; margin-top: -1rpx;
+  background: #22b573; transform-origin: bottom center; transform: rotate(0deg);
+}
+.time { flex: 1; font-size: 27rpx; color: #1a1d1f; font-weight: 500; }
+.pay { font-size: 32rpx; font-weight: 700; color: #f04438; }
 
-.actions { display: flex; gap: 16rpx; }
+.info { padding-top: 16rpx; }
+.info-line { display: flex; align-items: center; font-size: 24rpx; line-height: 42rpx; }
+.label { width: 76rpx; color: #9aa3ad; flex-shrink: 0; }
+.value { color: #4e5969; }
+.order-no { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy { margin-left: 12rpx; padding: 2rpx 14rpx; border: 1rpx solid #d9dee3; border-radius: 6rpx; font-size: 20rpx; color: #86909c; }
+.refund { color: #22b573; }
+
+.countdown { margin-top: 10rpx; font-size: 24rpx; font-weight: 600; }
+.cd-red { color: #f04438; }
+.cd-green { color: #22b573; }
+
+.card-foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 16rpx; margin-top: 20rpx;
+}
+.actions { display: flex; gap: 14rpx; }
 .action-btn {
-  padding: 10rpx 28rpx; border-radius: 999rpx; font-size: 26rpx;
-  border: 1rpx solid #dcdfe6; color: #606266; background: #fff;
+  padding: 12rpx 28rpx; border-radius: 999rpx; font-size: 25rpx;
+  border: 1rpx solid #dcdfe6; color: #4e5969; background: #fff;
 }
-.btn-pay { background: #e74c3c; border-color: #e74c3c; color: #fff; }
-.btn-sign { background: #27ae60; border-color: #27ae60; color: #fff; }
-.btn-review { background: #4a7cf7; border-color: #4a7cf7; color: #fff; }
+.btn-pay { background: #f04438; border-color: #f04438; color: #fff; }
+.btn-sign { background: #22b573; border-color: #22b573; color: #fff; }
+.btn-review { background: #eef8f2; border-color: #bfe7d2; color: #22b573; }
+.detail-btn {
+  padding: 12rpx 30rpx; border-radius: 999rpx; font-size: 25rpx;
+  background: #22b573; color: #fff;
+  box-shadow: 0 6rpx 14rpx rgba(34, 181, 115, .22);
+}
 
 .empty { text-align: center; padding: 160rpx 0; color: #86909c; }
 .empty-icon { display: block; font-size: 80rpx; margin-bottom: 16rpx; }

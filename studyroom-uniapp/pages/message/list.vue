@@ -121,7 +121,7 @@ function onDelete(m) {
   uni.showModal({
     title: '删除消息',
     content: '确定删除这条消息吗？',
-    confirmColor: '#e74c3c',
+    confirmColor: '#f04438',
     success: async (res) => {
       if (!res.confirm) return
       try {
@@ -219,22 +219,22 @@ onPullDownRefresh(async () => {
 .tabs { display: flex; gap: 8rpx; background: #fff; border-radius: 999rpx; padding: 8rpx; }
 .tab {
   position: relative; padding: 12rpx 28rpx; border-radius: 999rpx;
-  font-size: 26rpx; color: #606266;
+  font-size: 26rpx; color: #4e5969;
 }
-.tab.active { background: #4a7cf7; color: #fff; font-weight: 600; }
+.tab.active { background: #22b573; color: #fff; font-weight: 600; }
 .badge {
   display: inline-block; min-width: 32rpx; padding: 0 8rpx; margin-left: 6rpx;
-  background: #e74c3c; color: #fff; border-radius: 999rpx;
+  background: #f04438; color: #fff; border-radius: 999rpx;
   font-size: 20rpx; text-align: center; line-height: 32rpx;
 }
-.read-all { font-size: 26rpx; color: #4a7cf7; padding: 0 8rpx; }
+.read-all { font-size: 26rpx; color: #22b573; padding: 0 8rpx; }
 
 /* 左滑删除 */
 .msg-list { border-radius: 24rpx; overflow: hidden; }
 .swipe-wrap { position: relative; overflow: hidden; }
 .swipe-del {
   position: absolute; top: 0; right: 0; bottom: 0; width: 140rpx;
-  background: #e74c3c; color: #fff; font-size: 26rpx;
+  background: #f04438; color: #fff; font-size: 26rpx;
   display: flex; align-items: center; justify-content: center;
 }
 .swipe-content { position: relative; z-index: 1; transition: transform .15s ease-out; background: #fff; }
@@ -245,16 +245,16 @@ onPullDownRefresh(async () => {
 
 .msg-head { display: flex; justify-content: space-between; align-items: center; }
 .msg-type { font-size: 20rpx; padding: 2rpx 12rpx; border-radius: 8rpx; }
-.mt-1 { background: #eef3fe; color: #4a7cf7; }
+.mt-1 { background: #e9f9f1; color: #22b573; }
 .mt-2 { background: #e8f7ee; color: #27ae60; }
 .mt-3 { background: #fdf0e6; color: #e6a23c; }
 .msg-time { font-size: 22rpx; color: #b0b3ba; }
 
 .msg-title {
   display: flex; align-items: center; gap: 10rpx;
-  margin-top: 12rpx; font-size: 28rpx; font-weight: 600; color: #1f2329;
+  margin-top: 12rpx; font-size: 28rpx; font-weight: 600; color: #1a1d1f;
 }
-.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #e74c3c; flex-shrink: 0; }
+.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: #f04438; flex-shrink: 0; }
 
 .msg-content {
   margin-top: 8rpx; font-size: 26rpx; color: #86909c;

@@ -36,7 +36,7 @@
       <!-- 匿名开关 -->
       <view class="anon-row">
         <text>匿名评价</text>
-        <switch :checked="anonymous === 1" color="#4a7cf7" @change="onAnonChange" />
+        <switch :checked="anonymous === 1" color="#22b573" @change="onAnonChange" />
       </view>
     </view>
 
@@ -143,7 +143,7 @@ onLoad((query) => {
 .page { padding: 24rpx; padding-bottom: 60rpx; }
 .card { background: #fff; border-radius: 24rpx; padding: 32rpx; }
 
-.store { font-size: 32rpx; font-weight: 600; color: #1f2329; text-align: center; }
+.store { font-size: 32rpx; font-weight: 600; color: #1a1d1f; text-align: center; }
 
 .score-block { display: flex; flex-direction: column; align-items: center; margin-top: 32rpx; }
 .stars { display: flex; gap: 16rpx; }
@@ -157,13 +157,13 @@ onLoad((query) => {
 }
 .tag {
   padding: 10rpx 28rpx; border-radius: 999rpx; font-size: 24rpx;
-  background: #f5f6fa; color: #606266; border: 1rpx solid transparent;
+  background: #f5f7f6; color: #4e5969; border: 1rpx solid transparent;
 }
-.tag.active { background: #eef3fe; color: #4a7cf7; border-color: #4a7cf7; }
+.tag.active { background: #e9f9f1; color: #22b573; border-color: #22b573; }
 
 .content-input {
   width: 100%; box-sizing: border-box; margin-top: 32rpx;
-  background: #f5f6fa; border-radius: 16rpx; padding: 24rpx;
+  background: #f5f7f6; border-radius: 16rpx; padding: 24rpx;
   font-size: 28rpx; min-height: 200rpx;
 }
 .word-count { text-align: right; font-size: 22rpx; color: #b0b3ba; margin-top: 8rpx; }
@@ -186,11 +186,11 @@ onLoad((query) => {
 .anon-row {
   display: flex; justify-content: space-between; align-items: center;
   margin-top: 32rpx; padding-top: 24rpx; border-top: 1rpx solid #f0f0f0;
-  font-size: 28rpx; color: #303133;
+  font-size: 28rpx; color: #1a1d1f;
 }
 
 .submit-btn {
-  margin-top: 40rpx; background: #4a7cf7; color: #fff;
+  margin-top: 40rpx; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 32rpx;
 }
 .submit-btn[disabled] { opacity: .5; }

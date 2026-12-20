@@ -105,22 +105,22 @@ onReachBottom(() => load(false))
 }
 .filter-item {
   padding: 10rpx 32rpx; border-radius: 999rpx; font-size: 26rpx;
-  background: #fff; color: #606266;
+  background: #fff; color: #4e5969;
 }
-.filter-item.active { background: #4a7cf7; color: #fff; }
+.filter-item.active { background: #22b573; color: #fff; }
 
 .notice-card { background: #fff; border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; }
 .notice-head { display: flex; align-items: center; gap: 12rpx; }
 .important-tag {
-  flex-shrink: 0; background: #fdeaea; color: #e74c3c;
+  flex-shrink: 0; background: #fdeaea; color: #f04438;
   font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx;
 }
-.notice-title { font-size: 30rpx; font-weight: 600; color: #1f2329; }
+.notice-title { font-size: 30rpx; font-weight: 600; color: #1a1d1f; }
 .notice-meta {
   display: flex; align-items: center; gap: 20rpx;
-  margin-top: 12rpx; font-size: 24rpx; color: #909399;
+  margin-top: 12rpx; font-size: 24rpx; color: #86909c;
 }
-.unread-dot { color: #e74c3c; font-size: 22rpx; }
+.unread-dot { color: #f04438; font-size: 22rpx; }
 
 .empty { text-align: center; padding: 160rpx 0; color: #86909c; }
 .empty-icon { display: block; font-size: 80rpx; margin-bottom: 16rpx; }

@@ -138,10 +138,10 @@ function startCountdown(seconds) {
 .bound { text-align: center; padding: 80rpx 32rpx; }
 .bound-icon { font-size: 80rpx; }
 .bound-text { margin-top: 16rpx; font-size: 34rpx; font-weight: bold; }
-.bound-email { margin-top: 12rpx; color: #4a7cf7; }
-.bound-tip { margin-top: 24rpx; color: #909399; font-size: 24rpx; }
+.bound-email { margin-top: 12rpx; color: #22b573; }
+.bound-tip { margin-top: 24rpx; color: #86909c; font-size: 24rpx; }
 .form-title { font-size: 34rpx; font-weight: bold; }
-.form-tip { margin-top: 8rpx; color: #909399; font-size: 24rpx; margin-bottom: 32rpx; }
+.form-tip { margin-top: 8rpx; color: #86909c; font-size: 24rpx; margin-bottom: 32rpx; }
 .form-item {
   display: flex; align-items: center;
   border: 1rpx solid #dcdfe6; border-radius: 16rpx;
@@ -150,13 +150,13 @@ function startCountdown(seconds) {
 .input { height: 88rpx; flex: 1; }
 .code-item { padding-right: 8rpx; }
 .code-btn {
-  font-size: 26rpx; color: #4a7cf7; background: transparent;
+  font-size: 26rpx; color: #22b573; background: transparent;
   line-height: normal; padding: 0; margin: 0; white-space: nowrap;
 }
 .code-btn::after { border: none; }
-.code-btn[disabled] { color: #909399; background: transparent; }
+.code-btn[disabled] { color: #86909c; background: transparent; }
 .bind-btn {
-  margin-top: 24rpx; background: #4a7cf7; color: #fff;
+  margin-top: 24rpx; background: #22b573; color: #fff;
   border-radius: 999rpx; font-size: 32rpx;
 }
 .bind-btn[disabled] { opacity: .6; }

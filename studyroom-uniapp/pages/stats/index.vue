@@ -107,11 +107,11 @@ onShow(async () => {
   padding: 32rpx 0; margin-bottom: 24rpx;
 }
 .stat-item { flex: 1; text-align: center; }
-.stat-num { font-size: 36rpx; font-weight: 700; color: #1f2329; }
+.stat-num { font-size: 36rpx; font-weight: 700; color: #1a1d1f; }
 .stat-label { margin-top: 8rpx; font-size: 22rpx; color: #86909c; }
 
 .card { background: #fff; border-radius: 24rpx; padding: 28rpx; margin-bottom: 24rpx; }
-.card-title { font-size: 30rpx; font-weight: 600; color: #1f2329; margin-bottom: 24rpx; }
+.card-title { font-size: 30rpx; font-weight: 600; color: #1a1d1f; margin-bottom: 24rpx; }
 
 /* 24 小时柱状图 */
 .chart { padding: 0 8rpx; }
@@ -122,7 +122,7 @@ onShow(async () => {
 .bar-col { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
 .bar {
   width: 100%; border-radius: 6rpx 6rpx 0 0;
-  background: linear-gradient(180deg, #7ea4f9, #4a7cf7);
+  background: linear-gradient(180deg, #8fe0b6, #22b573);
   min-height: 4rpx;
 }
 .axis {
@@ -138,9 +138,9 @@ onShow(async () => {
   width: 36rpx; height: 36rpx; border-radius: 8rpx;
 }
 .lv0 { background: #f0f1f5; }
-.lv1 { background: #c3d5fc; }
-.lv2 { background: #7ea4f9; }
-.lv3 { background: #4a7cf7; }
+.lv1 { background: #d6f5e6; }
+.lv2 { background: #8fe0b6; }
+.lv3 { background: #22b573; }
 
 .heat-legend {
   display: flex; align-items: center; gap: 10rpx;

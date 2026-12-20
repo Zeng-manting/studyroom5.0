@@ -81,6 +81,12 @@ const routes = [
         meta: { title: '评价管理' }
       },
       {
+        path: 'feedback',
+        name: 'FeedbackList',
+        component: () => import('@/views/feedback/index.vue'),
+        meta: { title: '意见反馈' }
+      },
+      {
         path: 'statistics',
         name: 'Statistics',
         component: () => import('@/views/statistics/index.vue'),
